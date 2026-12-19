@@ -1,0 +1,34 @@
+# Zip doc
+
+> Free online PDF & Document Suite for compressing, merging, splitting, converting, and protecting documents in your browser—no sign-up, no paywalls, and no watermarks.
+
+## Privacy & Security
+
+- All uploaded files are processed in isolated temporary server directories.
+- Uploaded inputs, processed outputs, and job records are automatically and permanently deleted within 15 minutes.
+- Zip doc does not inspect, sell, or train models on user-uploaded documents.
+
+## Available Tools
+
+- [Compress PDF](https://zipdoc.info/compress-pdf): Reduce PDF file size using 72 DPI, 150 DPI, or 300 DPI quality presets while preserving vector text.
+- [Merge PDF](https://zipdoc.info/merge-pdf): Combine two or more PDF files into a single document with custom page ordering.
+- [Split PDF](https://zipdoc.info/split-pdf): Extract every PDF page into a ZIP archive or pull specific page ranges into a new PDF.
+- [PDF to Image](https://zipdoc.info/pdf-to-image): Convert PDF pages into PNG or JPEG images at 72, 150, or 300 DPI.
+- [Office to PDF](https://zipdoc.info/office-to-pdf): Convert Word (.doc, .docx), PowerPoint (.ppt, .pptx), and Excel (.xls, .xlsx) files to PDF.
+- [PDF to Excel](https://zipdoc.info/pdf-to-excel): Extract tabular text data from PDF documents into structured Excel (.xlsx) spreadsheets.
+- [Compress Image](https://zipdoc.info/compress-image): Compress JPG, PNG, and WEBP images using 30%, 60%, or 85% quality presets.
+- [Image to PDF](https://zipdoc.info/image-to-pdf): Compile one or multiple JPG and PNG images into an ordered PDF with A4 or original dimensions.
+- [Image to Word](https://zipdoc.info/image-to-word): Embed JPG, PNG, and WEBP images into an editable Microsoft Word (.docx) document.
+- [Protect PDF](https://zipdoc.info/protect-pdf): Encrypt and lock PDF documents with 128-bit AES password protection.
+
+## Supported Formats
+
+- **Documents:** PDF (`.pdf`), Word (`.doc`, `.docx`), PowerPoint (`.ppt`, `.pptx`), Excel (`.xls`, `.xlsx`)
+- **Images:** JPEG (`.jpg`, `.jpeg`), PNG (`.png`), WebP (`.webp`)
+
+## Key Pages
+
+- [Homepage](https://zipdoc.info/): Directory of all 10 free online PDF and image tools.
+- [How It Works & FAQ](https://zipdoc.info/faq): Step-by-step workflow, file limits, and answers to common questions.
+- [About Us](https://zipdoc.info/about): Overview of Zip doc's purpose and privacy-first architecture.
+- [Privacy Policy](https://zipdoc.info/privacy-policy): Full details on the 15-minute automatic file deletion schedule.

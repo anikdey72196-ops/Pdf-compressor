@@ -760,7 +760,21 @@ const HOME_META = {
   title: 'Zip doc — Free Online PDF & Document Suite',
   description: 'Free online PDF compressor, PDF merger, splitter, image optimizer, Office converter, and PDF protection tools. Fast server processing with 15-minute auto-delete.',
   h1: 'Free Online PDF & Document Suite',
-  subtitle: 'Compress, merge, split, convert, and protect PDFs and images in your browser. Files are automatically deleted within 15 minutes.'
+  subtitle: 'Compress, merge, split, convert, and protect PDFs and images in your browser. Files are automatically deleted within 15 minutes.',
+  faqs: [
+    {
+      q: 'Is Zip doc free to use?',
+      a: 'Yes. All 10 PDF and image tools on Zip doc are free to use with no account registration or watermarks.'
+    },
+    {
+      q: 'How long does Zip doc keep uploaded files?',
+      a: 'Uploaded files and processed outputs are stored temporarily in isolated directories and automatically deleted within 15 minutes.'
+    },
+    {
+      q: 'Which file formats does Zip doc support?',
+      a: 'Zip doc supports PDF, JPG, JPEG, PNG, WebP, Word (.doc, .docx), PowerPoint (.ppt, .pptx), and Excel (.xls, .xlsx) files.'
+    }
+  ]
 };
 
 module.exports = {

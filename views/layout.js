@@ -78,6 +78,82 @@ function renderToolGuide(tool) {
     </article>`;
 }
 
+function serializeJsonLd(data) {
+  return JSON.stringify(data, null, 2)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
+function buildHomeSchemas(homeMeta) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'Zip doc',
+      url: SITE_ORIGIN,
+      description: homeMeta.description,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD'
+      },
+      featureList: TOOLS.map(t => t.navLabel)
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: homeMeta.faqs.map(item => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a
+        }
+      }))
+    }
+  ];
+}
+
+function buildToolSchemas(tool) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: `${tool.navLabel} — Zip doc`,
+      url: `${SITE_ORIGIN}${tool.slug}`,
+      description: tool.description,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD'
+      }
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_ORIGIN}/`
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: tool.navLabel,
+          item: `${SITE_ORIGIN}${tool.slug}`
+        }
+      ]
+    }
+  ];
+}
+
 function renderHomeHubContent(homeMeta) {
   const groups = [
     { title: 'PDF Tools', items: TOOLS.filter(t => t.category === 'pdf') },
@@ -100,6 +176,12 @@ function renderHomeHubContent(homeMeta) {
       </section>`;
   }).join('');
 
+  const faqHtml = homeMeta.faqs.map(item => `
+    <div class="faq-item">
+      <h3>${escapeHtml(item.q)}</h3>
+      <p>${escapeHtml(item.a)}</p>
+    </div>`).join('');
+
   return `
     <section class="page-hero">
       <h1>${escapeHtml(homeMeta.h1)}</h1>
@@ -113,6 +195,8 @@ function renderHomeHubContent(homeMeta) {
       <p>Zip doc provides dedicated online utilities for compressing, merging, splitting, converting, and encrypting PDFs and images with zero sign-up or software installation.</p>
       <h2>Privacy &amp; File Retention</h2>
       <p>Uploaded files are processed in isolated server storage and automatically deleted within 15 minutes.</p>
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">${faqHtml}</div>
     </article>`;
 }
 
@@ -149,7 +233,11 @@ function renderFooter(activeSlug) {
     </footer>`;
 }
 
-function renderLayout({ title, description, canonicalPath, activeCategory, activeSlug, bodyHtml, includeAppScript = true }) {
+function renderLayout({ title, description, canonicalPath, activeCategory, activeSlug, bodyHtml, includeAppScript = true, jsonLd = [] }) {
+  const jsonLdHtml = jsonLd
+    .map(schema => `<script type="application/ld+json">\n${serializeJsonLd(schema)}\n</script>`)
+    .join('\n  ');
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -163,6 +251,7 @@ function renderLayout({ title, description, canonicalPath, activeCategory, activ
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9788792161045032" crossorigin="anonymous"></script>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  ${jsonLdHtml}
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
@@ -208,6 +297,8 @@ function renderLayout({ title, description, canonicalPath, activeCategory, activ
 
 module.exports = {
   escapeHtml,
+  buildHomeSchemas,
+  buildToolSchemas,
   renderLayout,
   renderHomeHubContent,
   renderToolPageContent

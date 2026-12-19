@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { TOOLS, TOOLS_BY_SLUG, HOME_META } = require('../views/toolRegistry');
 const { INFO_PAGES, INFO_PAGES_BY_SLUG } = require('../views/infoPages');
-const { escapeHtml, renderLayout, renderHomeHubContent, renderToolPageContent } = require('../views/layout');
+const { escapeHtml, buildHomeSchemas, buildToolSchemas, renderLayout, renderHomeHubContent, renderToolPageContent } = require('../views/layout');
 
 const SITE_ORIGIN = 'https://zipdoc.info';
+const SITEMAP_LASTMOD = new Date().toISOString().slice(0, 10);
 
 // Redirect legacy index.html to canonical root
 router.get('/index.html', (req, res) => {
@@ -20,7 +21,8 @@ router.get('/', (req, res) => {
     activeCategory: 'home',
     activeSlug: '/',
     bodyHtml: renderHomeHubContent(HOME_META),
-    includeAppScript: false
+    includeAppScript: false,
+    jsonLd: buildHomeSchemas(HOME_META)
   });
   res.type('html').send(html);
 });
@@ -35,7 +37,8 @@ for (const [slug, tool] of TOOLS_BY_SLUG.entries()) {
       activeCategory: tool.category,
       activeSlug: tool.slug,
       bodyHtml: renderToolPageContent(tool),
-      includeAppScript: true
+      includeAppScript: true,
+      jsonLd: buildToolSchemas(tool)
     });
     res.type('html').send(html);
   });
@@ -73,14 +76,19 @@ for (const [slug, page] of INFO_PAGES_BY_SLUG.entries()) {
 // Dynamic XML sitemap listing all crawlable routes
 router.get('/sitemap.xml', (req, res) => {
   const urls = [
-    { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
-    ...TOOLS.map(t => ({ loc: `${SITE_ORIGIN}${t.slug}`, priority: '0.9' })),
-    ...INFO_PAGES.map(p => ({ loc: `${SITE_ORIGIN}${p.slug}`, priority: '0.6' }))
+    { loc: `${SITE_ORIGIN}/`, changefreq: 'weekly', priority: '1.0' },
+    ...TOOLS.map(t => ({ loc: `${SITE_ORIGIN}${t.slug}`, changefreq: 'weekly', priority: '0.9' })),
+    ...INFO_PAGES.map(p => ({ loc: `${SITE_ORIGIN}${p.slug}`, changefreq: 'monthly', priority: '0.5' }))
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>`).join('\n')}
+${urls.map(u => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('\n')}
 </urlset>`;
 
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');

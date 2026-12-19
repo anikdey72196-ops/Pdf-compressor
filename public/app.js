@@ -1,168 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // DOM Elements - Navigation Tabs
-  const tabButtons = document.querySelectorAll('.tab-btn');
-  const toolPanels = document.querySelectorAll('.tool-panel');
-
-  // DOM Elements - 1. Compress PDF Tool
-  const dropZone = document.getElementById('dropZone');
-  const fileInput = document.getElementById('fileInput');
-  const queuedFileInfo = document.getElementById('queuedFileInfo');
-  const queuedFileName = document.getElementById('queuedFileName');
-  const queuedFileSize = document.getElementById('queuedFileSize');
-  const removeFileBtn = document.getElementById('removeFileBtn');
-  
-  const presetCards = document.querySelectorAll('#panelCompress .preset-card');
-  const compressBtn = document.getElementById('compressBtn');
-  const btnText = compressBtn.querySelector('.btn-text');
-  const btnLoader = compressBtn.querySelector('.btn-loader');
-  
-  const resultsSection = document.getElementById('resultsSection');
-  const originalSizeResult = document.getElementById('originalSizeResult');
-  const compressedSizeResult = document.getElementById('compressedSizeResult');
-  const savingsVal = document.getElementById('savingsVal');
-  const savingsRingFill = document.getElementById('savingsRingFill');
-  const downloadBtn = document.getElementById('downloadBtn');
-  const resetBtn = document.getElementById('resetBtn');
-
-  // DOM Elements - 2. PDF to Image Tool
-  const pdfToImageDropZone = document.getElementById('pdfToImageDropZone');
-  const pdfToImageFileInput = document.getElementById('pdfToImageFileInput');
-  const pdfToImgFileInfo = document.getElementById('pdfToImgFileInfo');
-  const pdfToImgFileName = document.getElementById('pdfToImgFileName');
-  const pdfToImgFileSize = document.getElementById('pdfToImgFileSize');
-  const pdfToImgRemoveBtn = document.getElementById('pdfToImgRemoveBtn');
-  
-  const pdfToImgFormatBtns = document.querySelectorAll('#pdfToImgFormatSelector .segment-btn');
-  const pdfToImgDpiCards = document.querySelectorAll('#pdfToImgDpiGrid .preset-card');
-  const pdfToImageBtn = document.getElementById('pdfToImageBtn');
-  
-  const pdfToImageResults = document.getElementById('pdfToImageResults');
-  const pdfToImgPagesBadge = document.getElementById('pdfToImgPagesBadge');
-  const pdfToImageGallery = document.getElementById('pdfToImageGallery');
-  const pdfToImgDownloadZipBtn = document.getElementById('pdfToImgDownloadZipBtn');
-  const pdfToImgResetBtn = document.getElementById('pdfToImgResetBtn');
-
-  // DOM Elements - 3. Image to PDF Tool
-  const imgToPdfDropZone = document.getElementById('imgToPdfDropZone');
-  const imgToPdfFileInput = document.getElementById('imgToPdfFileInput');
-  const imgToPdfListContainer = document.getElementById('imgToPdfListContainer');
-  const imgToPdfQueueCount = document.getElementById('imgToPdfQueueCount');
-  const imgToPdfSortableList = document.getElementById('imgToPdfSortableList');
-  
-  const imgToPdfLayoutBtns = document.querySelectorAll('#imgToPdfLayoutSelector .segment-btn');
-  const imgToPdfMarginBtns = document.querySelectorAll('#imgToPdfMarginSelector .segment-btn');
-  const imgToPdfBtn = document.getElementById('imgToPdfBtn');
-  
-  const imgToPdfResults = document.getElementById('imgToPdfResults');
-  const imgToPdfPagesResult = document.getElementById('imgToPdfPagesResult');
-  const imgToPdfDownloadBtn = document.getElementById('imgToPdfDownloadBtn');
-  const imgToPdfResetBtn = document.getElementById('imgToPdfResetBtn');
-
-  // DOM Elements - 4. Protect PDF Tool
-  const panelProtect = document.getElementById('panelProtect');
-  const protectDropZone = document.getElementById('protectDropZone');
-  const protectFileInput = document.getElementById('protectFileInput');
-  const protectFileInfo = document.getElementById('protectFileInfo');
-  const protectFileName = document.getElementById('protectFileName');
-  const protectFileSize = document.getElementById('protectFileSize');
-  const protectRemoveBtn = document.getElementById('protectRemoveBtn');
-  const protectPasswordInput = document.getElementById('protectPasswordInput');
-  const protectBtn = document.getElementById('protectBtn');
-  const protectResults = document.getElementById('protectResults');
-  const protectResetBtn = document.getElementById('protectResetBtn');
-  const protectDownloadBtn = document.getElementById('protectDownloadBtn');
-
-  // ==========================================
-  // Application State
-  // ==========================================
-  let isGhostscriptWorking = true;
-
-  // 1. Compress PDF State
-  let compressSelectedFile = null;
-  let compressSelectedQuality = 'ebook';
-  let isCompressing = false;
-
-  // 2. PDF to Image State
-  let pdfToImgSelectedFile = null;
-  let pdfToImgSelectedFormat = 'png';
-  let pdfToImgSelectedDpi = '150';
-
-  // 3. Image to PDF State
-  let imgToPdfSelectedFiles = []; // Array of { file, previewUrl }
-  let imgToPdfSelectedLayout = 'original';
-  let imgToPdfSelectedMargin = '0';
-
-  // 4. Protect PDF State
-  let protectSelectedFile = null;
-  let isProtecting = false;
-
-  // ==========================================
-  // Router Category & Sub-Tool Control
-  // ==========================================
-  const catTabButtons = document.querySelectorAll('.cat-tab-btn');
-  const subTabButtons = document.querySelectorAll('.sub-tab-btn');
-  const subGroupPdf = document.getElementById('subGroupPdf');
-  const subGroupImage = document.getElementById('subGroupImage');
-
-  function openToolPanel(tabName) {
-    toolPanels.forEach(p => p.classList.add('hidden'));
-    subTabButtons.forEach(b => b.classList.remove('active'));
-
-    const activeSubBtn = document.querySelector(`.sub-tab-btn[data-tab="${tabName}"]`);
-    if (activeSubBtn) activeSubBtn.classList.add('active');
-
-    if (tabName === 'compress') {
-      document.getElementById('panelCompress').classList.remove('hidden');
-    } else if (tabName === 'merge-pdf') {
-      document.getElementById('panelMergePdf').classList.remove('hidden');
-    } else if (tabName === 'split-pdf') {
-      document.getElementById('panelSplitPdf').classList.remove('hidden');
-    } else if (tabName === 'compress-img') {
-      document.getElementById('panelCompressImg').classList.remove('hidden');
-    } else if (tabName === 'pdf-to-img') {
-      document.getElementById('panelPdfToImg').classList.remove('hidden');
-    } else if (tabName === 'img-to-pdf') {
-      document.getElementById('panelImgToPdf').classList.remove('hidden');
-    } else if (tabName === 'img-to-word') {
-      document.getElementById('panelImgToWord').classList.remove('hidden');
-    } else if (tabName === 'office-to-pdf') {
-      document.getElementById('panelOfficeToPdf').classList.remove('hidden');
-    } else if (tabName === 'pdf-to-excel') {
-      document.getElementById('panelPdfToExcel').classList.remove('hidden');
-    } else if (tabName === 'protect') {
-      document.getElementById('panelProtect').classList.remove('hidden');
-    }
-  }
-
-  catTabButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      catTabButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const cat = btn.getAttribute('data-cat');
-
-      if (cat === 'pdf') {
-        subGroupPdf.classList.remove('hidden');
-        subGroupImage.classList.add('hidden');
-        openToolPanel('compress');
-      } else if (cat === 'image') {
-        subGroupImage.classList.remove('hidden');
-        subGroupPdf.classList.add('hidden');
-        openToolPanel('compress-img');
-      } else if (cat === 'protect') {
-        subGroupPdf.classList.add('hidden');
-        subGroupImage.classList.add('hidden');
-        openToolPanel('protect');
-      }
-    });
-  });
-
-  subTabButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tabName = btn.getAttribute('data-tab');
-      openToolPanel(tabName);
-    });
-  });
-
   // Safe JSON fetch parser to avoid "Unexpected token <" HTML parsing crashes
   async function parseResponseJson(res, defaultErrorMsg = 'Server request failed') {
     const contentType = res.headers.get('content-type') || '';
@@ -182,45 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // Diagnostics Check
-  // ==========================================
-  const gsStatusBadge = document.getElementById('gsStatusBadge');
-  const gsStatusText = document.getElementById('gsStatusText');
-
-  async function runDiagnostics() {
-    try {
-      const response = await fetch('/api/diagnostics');
-      const data = await parseResponseJson(response, 'Diagnostics API offline');
-      isGhostscriptWorking = Boolean(data.working ?? data.installed);
-      if (gsStatusBadge && gsStatusText) {
-        if (isGhostscriptWorking) {
-          gsStatusBadge.classList.remove('offline');
-          gsStatusBadge.classList.add('online');
-          gsStatusText.textContent = 'Ghostscript Ready';
-        } else {
-          gsStatusBadge.classList.add('offline');
-          gsStatusBadge.classList.remove('online');
-          gsStatusText.textContent = 'Ghostscript Required';
-        }
-      }
-    } catch (error) {
-      console.error('Failed to query diagnostics API:', error);
-      if (gsStatusBadge && gsStatusText) {
-        gsStatusBadge.classList.add('offline');
-        gsStatusBadge.classList.remove('online');
-        gsStatusText.textContent = 'Engine Offline';
-      }
-    }
-    
-    // Initial update of trigger button lockouts
-    updateCompressButtonState();
-    updatePdfToImgButtonState();
-  }
-
-  runDiagnostics();
-
-  // ==========================================
-  // General Helper Functions
+  // General & Conditional DOM Helper Functions
   // ==========================================
   function formatBytes(bytes, decimals = 2) {
     if (bytes === 0) return '0 Bytes';
@@ -229,6 +27,243 @@ document.addEventListener('DOMContentLoaded', () => {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  }
+
+  function el(tag, props = {}, children = []) {
+    const node = document.createElement(tag);
+    Object.entries(props).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
+      if (key === 'className') node.className = value;
+      else if (key === 'textContent') node.textContent = value;
+      else if (key === 'style') node.style.cssText = value;
+      else if (key === 'disabled') node.disabled = Boolean(value);
+      else node.setAttribute(key, value);
+    });
+    children.forEach(child => {
+      if (child === undefined || child === null) return;
+      node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+    });
+    return node;
+  }
+
+  function svgEl(tag, attrs = {}, children = []) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+    children.forEach(c => node.appendChild(c));
+    return node;
+  }
+
+  function createSvgIcon(kind) {
+    if (kind === 'pdf') {
+      return svgEl('svg', {
+        viewBox: '0 0 24 24', width: 14, height: 14, stroke: 'currentColor',
+        'stroke-width': 2, fill: 'none', 'aria-hidden': 'true'
+      }, [
+        svgEl('path', { d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' }),
+        svgEl('polyline', { points: '14 2 14 8 20 8' })
+      ]);
+    }
+    if (kind === 'image') {
+      return svgEl('svg', {
+        viewBox: '0 0 24 24', width: 14, height: 14, stroke: 'currentColor',
+        'stroke-width': 2, fill: 'none', 'aria-hidden': 'true'
+      }, [
+        svgEl('rect', { x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2 }),
+        svgEl('circle', { cx: 8.5, cy: 8.5, r: 1.5 }),
+        svgEl('polyline', { points: '21 15 16 10 5 21' })
+      ]);
+    }
+    if (kind === 'download') {
+      return svgEl('svg', {
+        viewBox: '0 0 24 24', width: 16, height: 16, stroke: 'currentColor',
+        'stroke-width': 2.5, fill: 'none', class: 'download-icon', 'aria-hidden': 'true'
+      }, [
+        svgEl('path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }),
+        svgEl('polyline', { points: '7 10 12 15 17 10' }),
+        svgEl('line', { x1: 12, y1: 15, x2: 12, y2: 3 })
+      ]);
+    }
+    if (kind === 'check') {
+      return svgEl('svg', {
+        viewBox: '0 0 24 24', width: 48, height: 48, stroke: 'var(--color-primary)',
+        'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        class: 'pulse-icon', 'aria-hidden': 'true'
+      }, [
+        svgEl('path', { d: 'M22 11.08V12a10 10 0 1 1-5.93-9.14' }),
+        svgEl('polyline', { points: '22 4 12 14.01 9 11.01' })
+      ]);
+    }
+    if (kind === 'lock') {
+      return svgEl('svg', {
+        viewBox: '0 0 24 24', width: 48, height: 48, stroke: '#a370f0',
+        'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        class: 'pulse-icon', 'aria-hidden': 'true'
+      }, [
+        svgEl('rect', { x: 3, y: 11, width: 18, height: 11, rx: 2, ry: 2 }),
+        svgEl('path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' })
+      ]);
+    }
+    return null;
+  }
+
+  function removeElementById(id) {
+    document.getElementById(id)?.remove();
+  }
+
+  function toggleDropPrompt(dropZone, visible) {
+    const method = visible ? 'remove' : 'add';
+    dropZone.querySelector('.drop-content > .drop-illustration')?.classList[method]('hidden');
+    dropZone.querySelector('.drop-title')?.classList[method]('hidden');
+    dropZone.querySelector('.drop-subtitle')?.classList[method]('hidden');
+  }
+
+  function showFileBadge(dropZone, { id, iconType, fileName, fileSizeText, hidePrompt = false, onRemove }) {
+    removeElementById(id);
+    if (hidePrompt) toggleDropPrompt(dropZone, false);
+
+    const removeBtn = el('button', {
+      type: 'button',
+      className: 'remove-file-btn',
+      title: 'Remove file',
+      'aria-label': 'Remove file',
+      textContent: '\u00d7'
+    });
+    removeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onRemove();
+    });
+
+    const badgeChildren = [];
+    if (iconType) {
+      badgeChildren.push(el('span', { className: 'file-icon-mini' }, [createSvgIcon(iconType)]));
+    }
+    badgeChildren.push(el('span', { className: 'file-name', textContent: fileName }));
+    if (fileSizeText) {
+      badgeChildren.push(el('span', { className: 'file-size', textContent: fileSizeText }));
+    }
+    badgeChildren.push(removeBtn);
+
+    const badge = el('div', { className: 'file-info-badge', id }, badgeChildren);
+    dropZone.querySelector('.drop-content').appendChild(badge);
+  }
+
+  function clearFileBadge(dropZone, id, restorePrompt = false) {
+    removeElementById(id);
+    if (restorePrompt) toggleDropPrompt(dropZone, true);
+  }
+
+  function renderQueueContainer({ cardEl, containerId, listId, countBadgeId, titleText, countText, rows }) {
+    if (!rows || rows.length === 0) {
+      removeElementById(containerId);
+      return;
+    }
+
+    let container = document.getElementById(containerId);
+    let listEl;
+    let countBadge;
+
+    if (!container) {
+      countBadge = el('span', { className: 'badge', id: countBadgeId, textContent: countText });
+      listEl = el('div', {
+        className: 'sortable-image-list',
+        id: listId,
+        style: 'display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; padding-right:4px;'
+      });
+      container = el('div', {
+        className: 'sortable-list-container',
+        id: containerId,
+        style: 'display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--border-color); padding-top:16px;'
+      }, [
+        el('div', {
+          className: 'sortable-list-header',
+          style: 'display:flex; justify-content:space-between; align-items:center;'
+        }, [
+          el('h4', { style: 'font-size:0.9rem; font-weight:600; color:var(--text-main);', textContent: titleText }),
+          countBadge
+        ]),
+        listEl
+      ]);
+      cardEl.appendChild(container);
+    } else {
+      countBadge = document.getElementById(countBadgeId);
+      listEl = document.getElementById(listId);
+      if (countBadge) countBadge.textContent = countText;
+    }
+
+    listEl.replaceChildren(...rows);
+  }
+
+  function buildStatsComparison(rows, minWidth = '240px') {
+    return el('div', { className: 'stats-comparison', style: `min-width: ${minWidth};` }, rows.map(row => {
+      const rowClass = row.isStatus ? 'stat-row progress-stat' : 'stat-row';
+      const valClass = row.valClass || 'stat-val';
+      return el('div', { className: rowClass }, [
+        el('span', { className: 'stat-lbl', textContent: row.label }),
+        el('span', { className: valClass, style: row.valStyle, textContent: row.value })
+      ]);
+    }));
+  }
+
+  function buildSuccessRing({ iconKind, bgRgba, borderRgba, shadowRgba }) {
+    return el('div', {
+      className: 'success-ring-badge',
+      style: `background:${bgRgba}; border:1px solid ${borderRgba}; border-radius:50%; width:100px; height:100px; display:flex; align-items:center; justify-content:center; box-shadow: 0 0 20px ${shadowRgba};`
+    }, [createSvgIcon(iconKind)]);
+  }
+
+  function renderResultsSection({
+    panelEl,
+    id,
+    titleText,
+    badgeText,
+    badgeClass = 'badge badge-success',
+    bodyNode = null,
+    resetLabel,
+    onReset,
+    downloadLabel,
+    downloadUrl,
+    downloadIcon = false,
+    downloadStyle = null,
+    actionBarStyle = null,
+    sectionStyle = null
+  }) {
+    removeElementById(id);
+
+    const resetBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-secondary',
+      textContent: resetLabel
+    });
+    resetBtn.addEventListener('click', onReset);
+
+    const downloadChildren = [];
+    if (downloadIcon) downloadChildren.push(createSvgIcon('download'));
+    downloadChildren.push(downloadLabel);
+
+    const downloadBtn = el('a', {
+      href: downloadUrl,
+      className: 'btn btn-primary',
+      style: downloadStyle
+    }, downloadChildren);
+
+    const cardChildren = [
+      el('div', { className: 'card-header' }, [
+        el('h2', { textContent: titleText }),
+        el('span', { className: badgeClass, textContent: badgeText })
+      ])
+    ];
+    if (bodyNode) cardChildren.push(bodyNode);
+    cardChildren.push(el('div', { className: 'action-bar', style: actionBarStyle }, [resetBtn, downloadBtn]));
+
+    const section = el('section', { className: 'results-section', id, style: sectionStyle }, [
+      el('div', { className: 'card glass-card results-card' }, cardChildren)
+    ]);
+
+    panelEl.appendChild(section);
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return section;
   }
 
   /**
@@ -252,25 +287,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     element.addEventListener('drop', (e) => {
-      const dt = e.dataTransfer;
-      const files = dt.files;
+      const files = e.dataTransfer.files;
       if (files.length > 0) {
-        if (multiple) {
-          Array.from(files).forEach(onFileSelect);
-        } else {
-          onFileSelect(files[0]);
-        }
+        if (multiple) Array.from(files).forEach(onFileSelect);
+        else onFileSelect(files[0]);
       }
     });
 
-    inputElement.addEventListener('change', (e) => {
+    inputElement.addEventListener('change', () => {
       const files = inputElement.files;
       if (files.length > 0) {
-        if (multiple) {
-          Array.from(files).forEach(onFileSelect);
-        } else {
-          onFileSelect(files[0]);
-        }
+        if (multiple) Array.from(files).forEach(onFileSelect);
+        else onFileSelect(files[0]);
       }
     });
   }
@@ -278,56 +306,74 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // TOOL 1: PDF Compressor Controllers
   // ==========================================
-  
-  // Drag & drop configuration
+  const panelCompress = document.getElementById('panelCompress');
+  if (panelCompress) {
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const presetCards = document.querySelectorAll('#panelCompress .preset-card');
+  const compressBtn = document.getElementById('compressBtn');
+  const btnText = compressBtn.querySelector('.btn-text');
+  const btnLoader = compressBtn.querySelector('.btn-loader');
+
+  let compressSelectedFile = null;
+  let compressSelectedQuality = 'ebook';
+  let isCompressing = false;
+
+  function resetCompressTool() {
+    compressSelectedFile = null;
+    fileInput.value = '';
+    clearFileBadge(dropZone, 'queuedFileInfo');
+    removeElementById('resultsSection');
+
+    compressBtn.disabled = true;
+    btnText.textContent = 'Compress PDF';
+    btnLoader.classList.add('hidden');
+    dropZone.style.pointerEvents = 'auto';
+    isCompressing = false;
+    presetCards.forEach(c => {
+      c.style.opacity = '1';
+      c.style.cursor = 'pointer';
+    });
+  }
+
+  function updateCompressButtonState() {
+    compressBtn.disabled = !compressSelectedFile;
+    btnText.textContent = 'Compress PDF';
+  }
+
   setupDragAndDrop(dropZone, fileInput, (file) => {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      alert('Nano Doc only supports PDF files.');
+      alert('Zip doc only supports PDF files.');
       return;
     }
     compressSelectedFile = file;
-    resultsSection.classList.add('hidden');
-    savingsRingFill.style.strokeDashoffset = '439.82';
-    
-    queuedFileName.textContent = file.name;
-    queuedFileSize.textContent = formatBytes(file.size);
-    queuedFileInfo.classList.remove('hidden');
-    updateCompressButtonState();
-  });
-
-  removeFileBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    compressSelectedFile = null;
-    fileInput.value = '';
-    queuedFileInfo.classList.add('hidden');
+    removeElementById('resultsSection');
+    showFileBadge(dropZone, {
+      id: 'queuedFileInfo',
+      iconType: 'pdf',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      onRemove: () => {
+        compressSelectedFile = null;
+        fileInput.value = '';
+        clearFileBadge(dropZone, 'queuedFileInfo');
+        updateCompressButtonState();
+      }
+    });
     updateCompressButtonState();
   });
 
   presetCards.forEach(card => {
     card.addEventListener('click', () => {
-      if (isCompressing) return; // Prevent changing preset during processing
+      if (isCompressing) return;
       presetCards.forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
       compressSelectedQuality = card.getAttribute('data-quality');
     });
   });
 
-  function updateCompressButtonState() {
-    if (compressSelectedFile && isGhostscriptWorking) {
-      compressBtn.disabled = false;
-      btnText.textContent = 'Compress PDF';
-    } else if (compressSelectedFile && !isGhostscriptWorking) {
-      compressBtn.disabled = true;
-      btnText.textContent = 'Ghostscript Required';
-    } else {
-      compressBtn.disabled = true;
-      btnText.textContent = 'Compress PDF';
-    }
-  }
-
   compressBtn.addEventListener('click', async () => {
-    if (!compressSelectedFile || !isGhostscriptWorking || isCompressing) return;
+    if (!compressSelectedFile || isCompressing) return;
 
     isCompressing = true;
     presetCards.forEach(c => {
@@ -352,54 +398,84 @@ document.addEventListener('DOMContentLoaded', () => {
       dropZone.style.pointerEvents = 'auto';
     };
 
-    const resultsBadge = document.getElementById('resultsBadge');
-    const resultsStatus = document.getElementById('resultsStatus');
-
     const renderSuccess = (data) => {
       const isAlreadyOptimized = data.alreadyOptimized || data.savedPercent <= 0;
-      originalSizeResult.textContent = formatBytes(data.originalSize);
-      compressedSizeResult.textContent = isAlreadyOptimized
-        ? formatBytes(data.originalSize) + ' (unchanged)'
-        : formatBytes(data.compressedSize);
-      
       const percentage = isAlreadyOptimized ? 0 : Math.round(data.savedPercent);
-      savingsVal.textContent = `${percentage}%`;
-
-      // Update "Optimized File" label to reflect preserved state
-      const optimizedLabel = document.querySelector('#resultsSection .result-item:nth-child(2) .result-label');
-      if (optimizedLabel) {
-        optimizedLabel.textContent = isAlreadyOptimized ? 'File Size (Original Kept):' : 'Optimized File:';
-      }
-
-      if (resultsBadge) {
-        if (isAlreadyOptimized) {
-          resultsBadge.textContent = 'Already Optimized';
-          resultsBadge.className = 'badge badge-info';
-        } else {
-          resultsBadge.textContent = 'Saved Successfully';
-          resultsBadge.className = 'badge badge-success';
-        }
-      }
-
-      if (resultsStatus) {
-        if (isAlreadyOptimized) {
-          resultsStatus.textContent = 'Already at optimal size — original file preserved';
-        } else {
-          resultsStatus.textContent = 'Ready for Download';
-        }
-      }
-      
       const radius = 70;
       const circumference = 2 * Math.PI * radius; // 439.82
       const offset = circumference - (percentage / 100) * circumference;
-      
-      setTimeout(() => {
-        savingsRingFill.style.strokeDashoffset = offset;
-      }, 150);
 
-      downloadBtn.setAttribute('href', data.downloadUrl);
-      resultsSection.classList.remove('hidden');
-      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const gradient = svgEl('linearGradient', { id: 'savingsGradient', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, [
+        svgEl('stop', { offset: '0%', 'stop-color': '#00f2fe' }),
+        svgEl('stop', { offset: '100%', 'stop-color': '#4facfe' })
+      ]);
+      const ringFill = svgEl('circle', {
+        class: 'progress-ring-fill',
+        id: 'savingsRingFill',
+        stroke: 'url(#savingsGradient)',
+        'stroke-width': 12,
+        'stroke-dasharray': '439.82',
+        'stroke-dashoffset': '439.82',
+        fill: 'transparent',
+        r: 70,
+        cx: 80,
+        cy: 80,
+        'stroke-linecap': 'round'
+      });
+
+      const bodyNode = el('div', { className: 'results-visual' }, [
+        el('div', { className: 'savings-ring' }, [
+          svgEl('svg', { class: 'progress-ring-svg', width: 160, height: 160, 'aria-hidden': 'true' }, [
+            svgEl('circle', {
+              class: 'progress-ring-bg',
+              stroke: 'rgba(255,255,255,0.06)',
+              'stroke-width': 12,
+              fill: 'transparent',
+              r: 70,
+              cx: 80,
+              cy: 80
+            }),
+            ringFill,
+            svgEl('defs', {}, [gradient])
+          ]),
+          el('div', { className: 'savings-content' }, [
+            el('span', { className: 'savings-val', id: 'savingsVal', textContent: `${percentage}%` }),
+            el('span', { className: 'savings-lbl', textContent: 'SAVED' })
+          ])
+        ]),
+        buildStatsComparison([
+          { label: 'Original File:', value: formatBytes(data.originalSize), valClass: 'stat-val font-light' },
+          {
+            label: isAlreadyOptimized ? 'File Size (Original Kept):' : 'Optimized File:',
+            value: isAlreadyOptimized ? `${formatBytes(data.originalSize)} (unchanged)` : formatBytes(data.compressedSize),
+            valClass: 'stat-val accent-glow'
+          },
+          {
+            label: 'Status:',
+            value: isAlreadyOptimized ? 'Already at optimal size — original file preserved' : 'Ready for Download',
+            valClass: 'stat-val status-completed',
+            isStatus: true
+          }
+        ])
+      ]);
+
+      renderResultsSection({
+        panelEl: panelCompress,
+        id: 'resultsSection',
+        titleText: 'Compression Result',
+        badgeText: isAlreadyOptimized ? 'Already Optimized' : 'Saved Successfully',
+        badgeClass: isAlreadyOptimized ? 'badge badge-info' : 'badge badge-success',
+        bodyNode,
+        resetLabel: 'Compress Another',
+        onReset: resetCompressTool,
+        downloadLabel: 'Download PDF',
+        downloadUrl: data.downloadUrl,
+        downloadIcon: true
+      });
+
+      setTimeout(() => {
+        ringFill.style.strokeDashoffset = String(offset);
+      }, 150);
 
       btnLoader.classList.add('hidden');
       btnText.textContent = 'Compression Complete';
@@ -419,10 +495,10 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const res = await fetch(`/api/status/${jobId}`);
         const data = await parseResponseJson(res, 'Job not found');
-        
+
         if (data.status === 'completed') {
           renderSuccess(data);
-        } else if (data.status === 'failed') {
+        } else if (data.status === 'failed' || data.status === 'error') {
           throw new Error(data.error || 'Processing failed');
         } else if (data.status === 'processing') {
           setTimeout(() => pollJobStatus(jobId), 2000);
@@ -433,46 +509,32 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const response = await fetch('/api/compress', {
-        method: 'POST',
-        body: formData
-      });
-
+      const response = await fetch('/api/compress', { method: 'POST', body: formData });
       const data = await parseResponseJson(response, 'Compression error occurred');
-
-      if (data.status === 'processing') {
-        pollJobStatus(data.jobId);
-      } else {
-        renderSuccess(data);
-      }
+      if (data.status === 'processing') pollJobStatus(data.jobId);
+      else renderSuccess(data);
     } catch (err) {
       handleError(err);
     }
   });
 
-  resetBtn.addEventListener('click', () => {
-    compressSelectedFile = null;
-    fileInput.value = '';
-    queuedFileInfo.classList.add('hidden');
-    resultsSection.classList.add('hidden');
-    savingsRingFill.style.strokeDashoffset = '439.82';
-    
-    compressBtn.disabled = true;
-    btnText.textContent = 'Compress PDF';
-    dropZone.style.pointerEvents = 'auto';
-    isCompressing = false;
-    presetCards.forEach(c => {
-      c.style.opacity = '1';
-      c.style.cursor = 'pointer';
-    });
-    runDiagnostics();
-  });
+  }
 
   // ==========================================
   // TOOL 2: PDF to Image Controllers
   // ==========================================
+  const panelPdfToImg = document.getElementById('panelPdfToImg');
+  if (panelPdfToImg) {
+  const pdfToImageDropZone = document.getElementById('pdfToImageDropZone');
+  const pdfToImageFileInput = document.getElementById('pdfToImageFileInput');
+  const pdfToImgFormatBtns = document.querySelectorAll('#pdfToImgFormatSelector .segment-btn');
+  const pdfToImgDpiCards = document.querySelectorAll('#pdfToImgDpiGrid .preset-card');
+  const pdfToImageBtn = document.getElementById('pdfToImageBtn');
 
-  // Format selectors
+  let pdfToImgSelectedFile = null;
+  let pdfToImgSelectedFormat = 'png';
+  let pdfToImgSelectedDpi = '150';
+
   pdfToImgFormatBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       pdfToImgFormatBtns.forEach(b => {
@@ -489,7 +551,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // DPI settings selector
   pdfToImgDpiCards.forEach(card => {
     card.addEventListener('click', () => {
       pdfToImgDpiCards.forEach(c => c.classList.remove('selected'));
@@ -498,45 +559,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Drag & drop PDF to convert
+  function updatePdfToImgButtonState() {
+    pdfToImageBtn.disabled = !pdfToImgSelectedFile;
+    pdfToImageBtn.querySelector('.btn-text').textContent = 'Convert to Images';
+  }
+
+  function resetPdfToImgTool() {
+    pdfToImgSelectedFile = null;
+    pdfToImageFileInput.value = '';
+    clearFileBadge(pdfToImageDropZone, 'pdfToImgFileInfo');
+    removeElementById('pdfToImageResults');
+    updatePdfToImgButtonState();
+  }
+
   setupDragAndDrop(pdfToImageDropZone, pdfToImageFileInput, (file) => {
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       alert('Only PDF files can be converted to images.');
       return;
     }
     pdfToImgSelectedFile = file;
-    pdfToImageResults.classList.add('hidden');
-    
-    pdfToImgFileName.textContent = file.name;
-    pdfToImgFileSize.textContent = formatBytes(file.size);
-    pdfToImgFileInfo.classList.remove('hidden');
+    removeElementById('pdfToImageResults');
+    showFileBadge(pdfToImageDropZone, {
+      id: 'pdfToImgFileInfo',
+      iconType: 'pdf',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      onRemove: () => {
+        pdfToImgSelectedFile = null;
+        pdfToImageFileInput.value = '';
+        clearFileBadge(pdfToImageDropZone, 'pdfToImgFileInfo');
+        updatePdfToImgButtonState();
+      }
+    });
     updatePdfToImgButtonState();
   });
-
-  pdfToImgRemoveBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    pdfToImgSelectedFile = null;
-    pdfToImageFileInput.value = '';
-    pdfToImgFileInfo.classList.add('hidden');
-    updatePdfToImgButtonState();
-  });
-
-  function updatePdfToImgButtonState() {
-    if (pdfToImgSelectedFile && isGhostscriptWorking) {
-      pdfToImageBtn.disabled = false;
-      pdfToImageBtn.querySelector('.btn-text').textContent = 'Convert to Images';
-    } else if (pdfToImgSelectedFile && !isGhostscriptWorking) {
-      pdfToImageBtn.disabled = true;
-      pdfToImageBtn.querySelector('.btn-text').textContent = 'Ghostscript Required';
-    } else {
-      pdfToImageBtn.disabled = true;
-      pdfToImageBtn.querySelector('.btn-text').textContent = 'Convert to Images';
-    }
-  }
 
   pdfToImageBtn.addEventListener('click', async () => {
-    if (!pdfToImgSelectedFile || !isGhostscriptWorking) return;
+    if (!pdfToImgSelectedFile) return;
 
     pdfToImageBtn.disabled = true;
     pdfToImageBtn.querySelector('.btn-text').textContent = 'Processing Pages...';
@@ -549,49 +608,59 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('dpi', pdfToImgSelectedDpi);
 
     try {
-      const response = await fetch('/api/pdf-to-image', {
-        method: 'POST',
-        body: formData
-      });
-
+      const response = await fetch('/api/pdf-to-image', { method: 'POST', body: formData });
       const data = await parseResponseJson(response, 'Conversion error occurred');
 
-      // Set downloads zip
-      pdfToImgPagesBadge.textContent = `${data.pagesCount} Pages`;
-      pdfToImgDownloadZipBtn.setAttribute('href', data.downloadUrl);
+      const ext = pdfToImgSelectedFormat === 'jpeg' ? 'jpg' : 'png';
+      const cards = data.imageUrls.map((url, i) => {
+        const thumbBox = el('div', {
+          className: 'gallery-thumb-container',
+          title: 'Open full screen preview'
+        }, [el('img', { src: url, className: 'gallery-thumb', alt: `Page ${i + 1}` })]);
+        thumbBox.addEventListener('click', () => window.open(url, '_blank'));
 
-      // Render Interactive Gallery previews
-      pdfToImageGallery.innerHTML = '';
-      data.imageUrls.forEach((url, i) => {
-        const itemCard = document.createElement('div');
-        itemCard.className = 'gallery-card';
-        itemCard.innerHTML = `
-          <div class="gallery-thumb-container" title="Open full screen preview">
-            <img src="${url}" class="gallery-thumb" alt="Page ${i + 1}" />
-          </div>
-          <div class="gallery-card-info">
-            <span class="gallery-page-num">Page ${i + 1}</span>
-            <a href="${url}" download="page_${i + 1}.${pdfToImgSelectedFormat === 'jpeg' ? 'jpg' : 'png'}" class="gallery-download-btn">
-              Download
-            </a>
-          </div>
-        `;
-
-        // Click thumbnail to zoom full resolution
-        itemCard.querySelector('.gallery-thumb-container').addEventListener('click', () => {
-          window.open(url, '_blank');
-        });
-
-        pdfToImageGallery.appendChild(itemCard);
+        return el('div', { className: 'gallery-card' }, [
+          thumbBox,
+          el('div', { className: 'gallery-card-info' }, [
+            el('span', { className: 'gallery-page-num', textContent: `Page ${i + 1}` }),
+            el('a', {
+              href: url,
+              download: `page_${i + 1}.${ext}`,
+              className: 'gallery-download-btn',
+              textContent: 'Download'
+            })
+          ])
+        ]);
       });
 
-      pdfToImageResults.classList.remove('hidden');
-      pdfToImageResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const galleryBody = el('div', {
+        className: 'gallery-container',
+        style: 'max-height:480px; overflow-y:auto; padding:8px; border-radius:12px; background:rgba(0,0,0,0.2); border:1px solid var(--border-color); margin-bottom:20px;'
+      }, [
+        el('div', {
+          className: 'gallery-grid',
+          id: 'pdfToImageGallery',
+          style: 'display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:16px;'
+        }, cards)
+      ]);
+
+      renderResultsSection({
+        panelEl: panelPdfToImg,
+        id: 'pdfToImageResults',
+        titleText: 'Converted Pages Gallery',
+        badgeText: `${data.pagesCount} Pages`,
+        bodyNode: galleryBody,
+        resetLabel: 'Convert Another',
+        onReset: resetPdfToImgTool,
+        downloadLabel: 'Download All (ZIP)',
+        downloadUrl: data.downloadUrl,
+        downloadIcon: true,
+        sectionStyle: 'grid-column: 1 / -1;'
+      });
 
       pdfToImageBtn.querySelector('.btn-loader').classList.add('hidden');
       pdfToImageBtn.querySelector('.btn-text').textContent = 'Conversion Success';
       pdfToImageDropZone.style.pointerEvents = 'auto';
-
     } catch (err) {
       console.error(err);
       alert(`Conversion Failed:\n${err.message}`);
@@ -602,20 +671,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  pdfToImgResetBtn.addEventListener('click', () => {
-    pdfToImgSelectedFile = null;
-    pdfToImageFileInput.value = '';
-    pdfToImgFileInfo.classList.add('hidden');
-    pdfToImageResults.classList.add('hidden');
-    updatePdfToImgButtonState();
-    runDiagnostics();
-  });
+  }
 
   // ==========================================
   // TOOL 3: Image to PDF Controllers
   // ==========================================
+  const panelImgToPdf = document.getElementById('panelImgToPdf');
+  if (panelImgToPdf) {
+  const imgToPdfUploadCard = panelImgToPdf.querySelector('.upload-section > .card');
+  const imgToPdfDropZone = document.getElementById('imgToPdfDropZone');
+  const imgToPdfFileInput = document.getElementById('imgToPdfFileInput');
+  const imgToPdfLayoutBtns = document.querySelectorAll('#imgToPdfLayoutSelector .segment-btn');
+  const imgToPdfMarginBtns = document.querySelectorAll('#imgToPdfMarginSelector .segment-btn');
+  const imgToPdfBtn = document.getElementById('imgToPdfBtn');
 
-  // Dimensions layout selector
+  let imgToPdfSelectedFiles = []; // Array of { file, previewUrl }
+  let imgToPdfSelectedLayout = 'original';
+  let imgToPdfSelectedMargin = '0';
+
   imgToPdfLayoutBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       imgToPdfLayoutBtns.forEach(b => {
@@ -632,7 +705,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Margins selector
   imgToPdfMarginBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       imgToPdfMarginBtns.forEach(b => {
@@ -649,67 +721,58 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Multiple drag-and-drop handles for compiling image list queue
-  setupDragAndDrop(imgToPdfDropZone, imgToPdfFileInput, (file) => {
-    const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
-    const allowed = ['.png', '.jpg', '.jpeg'];
-    if (!allowed.includes(ext)) {
-      alert('Only PNG, JPG, JPEG image formats are supported.');
-      return;
-    }
+  function updateImgToPdfBtnState() {
+    imgToPdfBtn.disabled = imgToPdfSelectedFiles.length === 0;
+    imgToPdfBtn.querySelector('.btn-text').textContent = 'Compile into PDF';
+  }
 
-    // Generate blob preview URL
-    const previewUrl = URL.createObjectURL(file);
-    imgToPdfSelectedFiles.push({ file, previewUrl });
-
-    renderImgQueue();
-    imgToPdfResults.classList.add('hidden');
-    updateImgToPdfBtnState();
-  }, true);
-
-  // Redraws the sorting list element queue
   function renderImgQueue() {
-    imgToPdfSortableList.innerHTML = '';
-    
-    if (imgToPdfSelectedFiles.length === 0) {
-      imgToPdfListContainer.classList.add('hidden');
-      return;
-    }
-
-    imgToPdfQueueCount.textContent = `${imgToPdfSelectedFiles.length} Images`;
-    imgToPdfListContainer.classList.remove('hidden');
-
-    imgToPdfSelectedFiles.forEach((item, index) => {
-      const row = document.createElement('div');
-      row.className = 'sortable-item';
-      row.innerHTML = `
-        <img src="${item.previewUrl}" class="sortable-thumb" alt="Thumbnail" />
-        <div class="sortable-info">
-          <span class="sortable-name" title="${item.file.name}">${item.file.name}</span>
-          <span class="sortable-size">${formatBytes(item.file.size)}</span>
-        </div>
-        <div class="sortable-controls">
-          <button class="sort-control-btn sort-up-btn" title="Move Up" ${index === 0 ? 'disabled' : ''}>&uarr;</button>
-          <button class="sort-control-btn sort-down-btn" title="Move Down" ${index === imgToPdfSelectedFiles.length - 1 ? 'disabled' : ''}>&darr;</button>
-          <button class="sort-control-btn sort-delete-btn" title="Remove">&times;</button>
-        </div>
-      `;
-
-      // Sort & control buttons actions
-      row.querySelector('.sort-up-btn').addEventListener('click', (e) => {
+    const rows = imgToPdfSelectedFiles.map((item, index) => {
+      const upBtn = el('button', {
+        type: 'button', className: 'sort-control-btn sort-up-btn',
+        title: 'Move Up', disabled: index === 0, textContent: '\u2191'
+      });
+      upBtn.addEventListener('click', (e) => {
         e.preventDefault();
         swapItems(index, index - 1);
       });
-      row.querySelector('.sort-down-btn').addEventListener('click', (e) => {
+
+      const downBtn = el('button', {
+        type: 'button', className: 'sort-control-btn sort-down-btn',
+        title: 'Move Down', disabled: index === imgToPdfSelectedFiles.length - 1, textContent: '\u2193'
+      });
+      downBtn.addEventListener('click', (e) => {
         e.preventDefault();
         swapItems(index, index + 1);
       });
-      row.querySelector('.sort-delete-btn').addEventListener('click', (e) => {
+
+      const delBtn = el('button', {
+        type: 'button', className: 'sort-control-btn sort-delete-btn',
+        title: 'Remove', textContent: '\u00d7'
+      });
+      delBtn.addEventListener('click', (e) => {
         e.preventDefault();
         removeItem(index);
       });
 
-      imgToPdfSortableList.appendChild(row);
+      return el('div', { className: 'sortable-item' }, [
+        el('img', { src: item.previewUrl, className: 'sortable-thumb', alt: 'Thumbnail' }),
+        el('div', { className: 'sortable-info' }, [
+          el('span', { className: 'sortable-name', title: item.file.name, textContent: item.file.name }),
+          el('span', { className: 'sortable-size', textContent: formatBytes(item.file.size) })
+        ]),
+        el('div', { className: 'sortable-controls' }, [upBtn, downBtn, delBtn])
+      ]);
+    });
+
+    renderQueueContainer({
+      cardEl: imgToPdfUploadCard,
+      containerId: 'imgToPdfListContainer',
+      listId: 'imgToPdfSortableList',
+      countBadgeId: 'imgToPdfQueueCount',
+      titleText: 'Reorder & Compile Queue',
+      countText: `${imgToPdfSelectedFiles.length} Images`,
+      rows
     });
   }
 
@@ -727,11 +790,32 @@ document.addEventListener('DOMContentLoaded', () => {
     updateImgToPdfBtnState();
   }
 
-  function updateImgToPdfBtnState() {
-    imgToPdfBtn.disabled = imgToPdfSelectedFiles.length === 0;
+  function resetImgToPdfTool() {
+    imgToPdfSelectedFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
+    imgToPdfSelectedFiles = [];
+    imgToPdfFileInput.value = '';
+    renderImgQueue();
+    removeElementById('imgToPdfResults');
+    imgToPdfBtn.querySelector('.btn-text').textContent = 'Compile into PDF';
+    updateImgToPdfBtnState();
   }
 
-  // Compile PDF action trigger
+  setupDragAndDrop(imgToPdfDropZone, imgToPdfFileInput, (file) => {
+    const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+    const allowed = ['.png', '.jpg', '.jpeg'];
+    if (!allowed.includes(ext)) {
+      alert('Only PNG, JPG, JPEG image formats are supported.');
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    imgToPdfSelectedFiles.push({ file, previewUrl });
+
+    renderImgQueue();
+    removeElementById('imgToPdfResults');
+    updateImgToPdfBtnState();
+  }, true);
+
   imgToPdfBtn.addEventListener('click', async () => {
     if (imgToPdfSelectedFiles.length === 0) return;
 
@@ -741,35 +825,54 @@ document.addEventListener('DOMContentLoaded', () => {
     imgToPdfDropZone.style.pointerEvents = 'none';
 
     const formData = new FormData();
-    imgToPdfSelectedFiles.forEach(item => {
-      formData.append('images', item.file);
-    });
+    imgToPdfSelectedFiles.forEach(item => formData.append('images', item.file));
     formData.append('layout', imgToPdfSelectedLayout);
     formData.append('margin', imgToPdfSelectedMargin);
-    
-    // Sort array by index
-    const orderList = imgToPdfSelectedFiles.map(item => item.file.name);
-    formData.append('order', JSON.stringify(orderList));
+    formData.append('order', JSON.stringify(imgToPdfSelectedFiles.map(item => item.file.name)));
 
     try {
-      const response = await fetch('/api/image-to-pdf', {
-        method: 'POST',
-        body: formData
-      });
-
+      const response = await fetch('/api/image-to-pdf', { method: 'POST', body: formData });
       const data = await parseResponseJson(response, 'Server compilation error');
 
-      // Compile Results panel
-      imgToPdfPagesResult.textContent = `${imgToPdfSelectedFiles.length} Pages`;
-      imgToPdfDownloadBtn.setAttribute('href', data.downloadUrl);
+      const bodyNode = el('div', {
+        className: 'results-visual',
+        style: 'border:none; margin:0; padding:10px 0; justify-content:center; gap:40px;'
+      }, [
+        buildSuccessRing({
+          iconKind: 'check',
+          bgRgba: 'rgba(0, 242, 254, 0.05)',
+          borderRgba: 'rgba(0, 242, 254, 0.15)',
+          shadowRgba: 'rgba(0,242,254,0.1)'
+        }),
+        buildStatsComparison([
+          {
+            label: 'Total Pages compiled:',
+            value: `${imgToPdfSelectedFiles.length} Pages`,
+            valStyle: 'color:var(--color-primary); font-weight:700;'
+          },
+          { label: 'Output format:', value: 'PDF Document', valClass: 'stat-val font-light' },
+          { label: 'Status:', value: 'Ready for Download', valClass: 'stat-val status-completed', isStatus: true }
+        ], '280px')
+      ]);
 
-      imgToPdfResults.classList.remove('hidden');
-      imgToPdfResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      renderResultsSection({
+        panelEl: panelImgToPdf,
+        id: 'imgToPdfResults',
+        titleText: 'PDF Compilation Finished',
+        badgeText: 'Completed',
+        bodyNode,
+        resetLabel: 'Compile Another',
+        onReset: resetImgToPdfTool,
+        downloadLabel: 'Download PDF',
+        downloadUrl: data.downloadUrl,
+        downloadIcon: true,
+        actionBarStyle: 'margin-top: 16px;',
+        sectionStyle: 'grid-column: 1 / -1;'
+      });
 
       imgToPdfBtn.querySelector('.btn-loader').classList.add('hidden');
       imgToPdfBtn.querySelector('.btn-text').textContent = 'PDF Ready';
       imgToPdfDropZone.style.pointerEvents = 'auto';
-
     } catch (err) {
       console.error(err);
       alert(`Compilation Failed:\n${err.message}`);
@@ -780,25 +883,48 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  imgToPdfResetBtn.addEventListener('click', () => {
-    imgToPdfSelectedFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
-    imgToPdfSelectedFiles = [];
-    imgToPdfFileInput.value = '';
-    renderImgQueue();
-    imgToPdfResults.classList.add('hidden');
-    updateImgToPdfBtnState();
-  });
+  }
 
   // ==========================================
   // 4. Protect PDF Logic
   // ==========================================
+  const panelProtect = document.getElementById('panelProtect');
+  if (panelProtect) {
+  const protectDropZone = document.getElementById('protectDropZone');
+  const protectFileInput = document.getElementById('protectFileInput');
+  const protectPasswordInput = document.getElementById('protectPasswordInput');
+  const protectBtn = document.getElementById('protectBtn');
+
+  let protectSelectedFile = null;
+  let isProtecting = false;
 
   function updateProtectButtonState() {
-    if (protectSelectedFile && !isProtecting) {
-      protectBtn.disabled = false;
-    } else {
-      protectBtn.disabled = true;
-    }
+    protectBtn.disabled = !(protectSelectedFile && !isProtecting);
+  }
+
+  function resetProtectUI() {
+    protectBtn.disabled = false;
+    protectBtn.innerHTML = `Lock PDF
+      <div class="icon">
+        <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M0 0h24v24H0z" fill="none"></path>
+          <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+        </svg>
+      </div>`;
+    protectDropZone.style.pointerEvents = 'auto';
+    protectDropZone.style.opacity = '1';
+    protectPasswordInput.disabled = false;
+    isProtecting = false;
+  }
+
+  function resetProtectTool() {
+    protectSelectedFile = null;
+    protectFileInput.value = '';
+    protectPasswordInput.value = '';
+    clearFileBadge(protectDropZone, 'protectFileInfo', true);
+    removeElementById('protectResults');
+    resetProtectUI();
+    updateProtectButtonState();
   }
 
   protectPasswordInput.addEventListener('input', () => {
@@ -812,27 +938,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     protectSelectedFile = file;
-    protectFileName.textContent = file.name;
-    protectFileSize.textContent = formatBytes(file.size);
-    
-    protectDropZone.querySelector('.drop-content > .drop-illustration').classList.add('hidden');
-    protectDropZone.querySelector('.drop-title').classList.add('hidden');
-    protectDropZone.querySelector('.drop-subtitle').classList.add('hidden');
-    protectFileInfo.classList.remove('hidden');
-    
-    updateProtectButtonState();
-  });
-
-  protectRemoveBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    protectSelectedFile = null;
-    protectFileInput.value = '';
-    
-    protectFileInfo.classList.add('hidden');
-    protectDropZone.querySelector('.drop-content > .drop-illustration').classList.remove('hidden');
-    protectDropZone.querySelector('.drop-title').classList.remove('hidden');
-    protectDropZone.querySelector('.drop-subtitle').classList.remove('hidden');
-    
+    removeElementById('protectResults');
+    resetProtectUI();
+    showFileBadge(protectDropZone, {
+      id: 'protectFileInfo',
+      iconType: 'pdf',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      hidePrompt: true,
+      onRemove: () => {
+        protectSelectedFile = null;
+        protectFileInput.value = '';
+        clearFileBadge(protectDropZone, 'protectFileInfo', true);
+        updateProtectButtonState();
+      }
+    });
     updateProtectButtonState();
   });
 
@@ -842,17 +962,45 @@ document.addEventListener('DOMContentLoaded', () => {
       const job = await parseResponseJson(res, 'Status API Error');
 
       if (job.status === 'completed') {
-        protectDownloadBtn.setAttribute('href', job.downloadUrl);
-        protectResults.classList.remove('hidden');
-        protectResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const bodyNode = el('div', {
+          className: 'results-visual',
+          style: 'border:none; margin:0; padding:10px 0; justify-content:center; gap:40px;'
+        }, [
+          buildSuccessRing({
+            iconKind: 'lock',
+            bgRgba: 'rgba(163, 112, 240, 0.05)',
+            borderRgba: 'rgba(163, 112, 240, 0.15)',
+            shadowRgba: 'rgba(163, 112, 240, 0.1)'
+          }),
+          buildStatsComparison([
+            { label: 'File Status:', value: 'Password Protected', valStyle: 'color:#a370f0; font-weight:700;' },
+            { label: 'Status:', value: 'Ready for Download', valClass: 'stat-val status-completed', isStatus: true }
+          ], '280px')
+        ]);
 
-        protectBtn.innerHTML = 'Protected!';
+        renderResultsSection({
+          panelEl: panelProtect,
+          id: 'protectResults',
+          titleText: 'Protection Applied',
+          badgeText: 'Encrypted',
+          bodyNode,
+          resetLabel: 'Protect Another',
+          onReset: resetProtectTool,
+          downloadLabel: 'Download Protected PDF',
+          downloadUrl: job.downloadUrl,
+          downloadIcon: true,
+          downloadStyle: 'background:linear-gradient(135deg, #a370f0 0%, #7b52b9 100%);',
+          actionBarStyle: 'margin-top: 16px;',
+          sectionStyle: 'grid-column: 1 / -1;'
+        });
+
+        protectBtn.textContent = 'Protected!';
         protectDropZone.style.pointerEvents = 'auto';
         protectDropZone.style.opacity = '1';
         protectPasswordInput.disabled = false;
         isProtecting = false;
-      } else if (job.status === 'failed') {
-        alert(`Protection Failed:\n${job.error || 'Ghostscript error'}`);
+      } else if (job.status === 'failed' || job.status === 'error') {
+        alert(`Protection Failed:\n${job.error || 'Unable to protect PDF. Please try again.'}`);
         resetProtectUI();
       } else {
         setTimeout(() => pollProtectJobStatus(jobId), 2000);
@@ -862,21 +1010,6 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Lost connection to server while protecting.');
       resetProtectUI();
     }
-  }
-
-  function resetProtectUI() {
-    protectBtn.disabled = false;
-    protectBtn.innerHTML = `Lock PDF
-      <div class="icon">
-        <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 0h24v24H0z" fill="none"></path>
-          <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
-        </svg>
-      </div>`;
-    protectDropZone.style.pointerEvents = 'auto';
-    protectDropZone.style.opacity = '1';
-    protectPasswordInput.disabled = false;
-    isProtecting = false;
   }
 
   protectBtn.addEventListener('click', async () => {
@@ -893,31 +1026,20 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!isGhostscriptWorking) {
-      alert('Ghostscript engine is required on the server to lock PDF files.');
-      return;
-    }
-
     const formData = new FormData();
     formData.append('pdf', protectSelectedFile);
     formData.append('password', password);
 
     protectBtn.disabled = true;
     isProtecting = true;
-    protectBtn.innerHTML = `Protecting...`;
-    
+    protectBtn.textContent = 'Protecting...';
     protectDropZone.style.pointerEvents = 'none';
     protectDropZone.style.opacity = '0.5';
     protectPasswordInput.disabled = true;
 
     try {
-      const response = await fetch('/api/protect', {
-        method: 'POST',
-        body: formData
-      });
-
+      const response = await fetch('/api/protect', { method: 'POST', body: formData });
       const data = await parseResponseJson(response, 'Server error');
-      
       pollProtectJobStatus(data.jobId);
     } catch (err) {
       console.error(err);
@@ -926,55 +1048,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  protectResetBtn.addEventListener('click', () => {
-    protectSelectedFile = null;
-    protectFileInput.value = '';
-    protectPasswordInput.value = '';
-    protectResults.classList.add('hidden');
-    
-    protectFileInfo.classList.add('hidden');
-    protectDropZone.querySelector('.drop-content > .drop-illustration').classList.remove('hidden');
-    protectDropZone.querySelector('.drop-title').classList.remove('hidden');
-    protectDropZone.querySelector('.drop-subtitle').classList.remove('hidden');
-    
-    updateProtectButtonState();
-  });
+  }
 
   // ==========================================
   // 5. Compress Image Tool Logic
   // ==========================================
+  const panelCompressImg = document.getElementById('panelCompressImg');
+  if (panelCompressImg) {
   const compressImgDropZone = document.getElementById('compressImgDropZone');
   const compressImgFileInput = document.getElementById('compressImgFileInput');
-  const compressImgFileInfo = document.getElementById('compressImgFileInfo');
-  const compressImgFileName = document.getElementById('compressImgFileName');
-  const compressImgFileSize = document.getElementById('compressImgFileSize');
-  const compressImgRemoveBtn = document.getElementById('compressImgRemoveBtn');
   const compressImgPresetCards = document.querySelectorAll('#compressImgPresetGrid .preset-card');
   const compressImgBtn = document.getElementById('compressImgBtn');
-  const compressImgResults = document.getElementById('compressImgResults');
-  const compressImgOriginalSize = document.getElementById('compressImgOriginalSize');
-  const compressImgResultSize = document.getElementById('compressImgResultSize');
-  const compressImgSavingsVal = document.getElementById('compressImgSavingsVal');
-  const compressImgDownloadBtn = document.getElementById('compressImgDownloadBtn');
-  const compressImgResetBtn = document.getElementById('compressImgResetBtn');
 
   let compressImgSelectedFile = null;
   let compressImgSelectedQuality = 'medium';
 
-  setupDragAndDrop(compressImgDropZone, compressImgFileInput, (file) => {
-    compressImgSelectedFile = file;
-    compressImgFileName.textContent = file.name;
-    compressImgFileSize.textContent = formatBytes(file.size);
-    compressImgFileInfo.classList.remove('hidden');
-    compressImgBtn.disabled = false;
-  });
-
-  compressImgRemoveBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
+  function resetCompressImgTool() {
     compressImgSelectedFile = null;
     compressImgFileInput.value = '';
-    compressImgFileInfo.classList.add('hidden');
+    clearFileBadge(compressImgDropZone, 'compressImgFileInfo');
+    removeElementById('compressImgResults');
     compressImgBtn.disabled = true;
+  }
+
+  setupDragAndDrop(compressImgDropZone, compressImgFileInput, (file) => {
+    compressImgSelectedFile = file;
+    removeElementById('compressImgResults');
+    showFileBadge(compressImgDropZone, {
+      id: 'compressImgFileInfo',
+      iconType: 'image',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      onRemove: resetCompressImgTool
+    });
+    compressImgBtn.disabled = false;
   });
 
   compressImgPresetCards.forEach(card => {
@@ -996,11 +1103,30 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/compress-image', { method: 'POST', body: formData });
       const data = await parseResponseJson(res, 'Failed to compress image');
 
-      compressImgOriginalSize.textContent = formatBytes(data.originalSize);
-      compressImgResultSize.textContent = formatBytes(data.compressedSize);
-      compressImgSavingsVal.textContent = `${data.savedPercent}%`;
-      compressImgDownloadBtn.href = data.downloadUrl;
-      compressImgResults.classList.remove('hidden');
+      const bodyNode = el('div', { className: 'results-visual' }, [
+        el('div', { className: 'savings-ring' }, [
+          el('div', { className: 'savings-content' }, [
+            el('span', { className: 'savings-val', textContent: `${data.savedPercent}%` }),
+            el('span', { className: 'savings-lbl', textContent: 'SAVED' })
+          ])
+        ]),
+        buildStatsComparison([
+          { label: 'Original Size:', value: formatBytes(data.originalSize), valClass: 'stat-val font-light' },
+          { label: 'Compressed Size:', value: formatBytes(data.compressedSize), valClass: 'stat-val accent-glow' }
+        ])
+      ]);
+
+      renderResultsSection({
+        panelEl: panelCompressImg,
+        id: 'compressImgResults',
+        titleText: 'Image Compression Complete',
+        badgeText: 'Optimized',
+        bodyNode,
+        resetLabel: 'Compress Another',
+        onReset: resetCompressImgTool,
+        downloadLabel: 'Download Image',
+        downloadUrl: data.downloadUrl
+      });
     } catch (err) {
       alert(`Image Compression Error:\n${err.message}`);
     } finally {
@@ -1008,43 +1134,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  compressImgResetBtn.addEventListener('click', () => {
-    compressImgSelectedFile = null;
-    compressImgFileInput.value = '';
-    compressImgFileInfo.classList.add('hidden');
-    compressImgResults.classList.add('hidden');
-    compressImgBtn.disabled = true;
-  });
+  }
 
   // ==========================================
   // 6. Image to Word Tool Logic
   // ==========================================
+  const panelImgToWord = document.getElementById('panelImgToWord');
+  if (panelImgToWord) {
   const imgToWordDropZone = document.getElementById('imgToWordDropZone');
   const imgToWordFileInput = document.getElementById('imgToWordFileInput');
-  const imgToWordFileInfo = document.getElementById('imgToWordFileInfo');
-  const imgToWordFileName = document.getElementById('imgToWordFileName');
-  const imgToWordRemoveBtn = document.getElementById('imgToWordRemoveBtn');
   const imgToWordBtn = document.getElementById('imgToWordBtn');
-  const imgToWordResults = document.getElementById('imgToWordResults');
-  const imgToWordDownloadBtn = document.getElementById('imgToWordDownloadBtn');
-  const imgToWordResetBtn = document.getElementById('imgToWordResetBtn');
 
   let imgToWordFiles = [];
 
-  setupDragAndDrop(imgToWordDropZone, imgToWordFileInput, (file) => {
-    imgToWordFiles.push(file);
-    imgToWordFileName.textContent = `${imgToWordFiles.length} image(s) selected`;
-    imgToWordFileInfo.classList.remove('hidden');
-    imgToWordBtn.disabled = false;
-  }, true);
-
-  imgToWordRemoveBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
+  function resetImgToWordTool() {
     imgToWordFiles = [];
     imgToWordFileInput.value = '';
-    imgToWordFileInfo.classList.add('hidden');
+    clearFileBadge(imgToWordDropZone, 'imgToWordFileInfo');
+    removeElementById('imgToWordResults');
     imgToWordBtn.disabled = true;
-  });
+  }
+
+  setupDragAndDrop(imgToWordDropZone, imgToWordFileInput, (file) => {
+    imgToWordFiles.push(file);
+    removeElementById('imgToWordResults');
+    showFileBadge(imgToWordDropZone, {
+      id: 'imgToWordFileInfo',
+      fileName: `${imgToWordFiles.length} image(s) selected`,
+      onRemove: resetImgToWordTool
+    });
+    imgToWordBtn.disabled = false;
+  }, true);
 
   imgToWordBtn.addEventListener('click', async () => {
     if (imgToWordFiles.length === 0) return;
@@ -1056,8 +1176,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/image-to-word', { method: 'POST', body: formData });
       const data = await parseResponseJson(res, 'Failed to convert to Word');
 
-      imgToWordDownloadBtn.href = data.downloadUrl;
-      imgToWordResults.classList.remove('hidden');
+      renderResultsSection({
+        panelEl: panelImgToWord,
+        id: 'imgToWordResults',
+        titleText: 'Word Document Ready',
+        badgeText: 'Compiled',
+        resetLabel: 'Convert Another',
+        onReset: resetImgToWordTool,
+        downloadLabel: 'Download Word Document',
+        downloadUrl: data.downloadUrl,
+        actionBarStyle: 'margin-top: 16px;'
+      });
     } catch (err) {
       alert(`Image to Word Error:\n${err.message}`);
     } finally {
@@ -1065,44 +1194,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  imgToWordResetBtn.addEventListener('click', () => {
-    imgToWordFiles = [];
-    imgToWordFileInput.value = '';
-    imgToWordFileInfo.classList.add('hidden');
-    imgToWordResults.classList.add('hidden');
-    imgToWordBtn.disabled = true;
-  });
+  }
 
   // ==========================================
   // 7. Office to PDF Tool Logic
   // ==========================================
+  const panelOfficeToPdf = document.getElementById('panelOfficeToPdf');
+  if (panelOfficeToPdf) {
   const officeToPdfDropZone = document.getElementById('officeToPdfDropZone');
   const officeToPdfFileInput = document.getElementById('officeToPdfFileInput');
-  const officeToPdfFileInfo = document.getElementById('officeToPdfFileInfo');
-  const officeToPdfFileName = document.getElementById('officeToPdfFileName');
-  const officeToPdfFileSize = document.getElementById('officeToPdfFileSize');
-  const officeToPdfRemoveBtn = document.getElementById('officeToPdfRemoveBtn');
   const officeToPdfBtn = document.getElementById('officeToPdfBtn');
-  const officeToPdfResults = document.getElementById('officeToPdfResults');
-  const officeToPdfDownloadBtn = document.getElementById('officeToPdfDownloadBtn');
-  const officeToPdfResetBtn = document.getElementById('officeToPdfResetBtn');
 
   let officeToPdfFile = null;
 
-  setupDragAndDrop(officeToPdfDropZone, officeToPdfFileInput, (file) => {
-    officeToPdfFile = file;
-    officeToPdfFileName.textContent = file.name;
-    officeToPdfFileSize.textContent = formatBytes(file.size);
-    officeToPdfFileInfo.classList.remove('hidden');
-    officeToPdfBtn.disabled = false;
-  });
-
-  officeToPdfRemoveBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
+  function resetOfficeToPdfTool() {
     officeToPdfFile = null;
     officeToPdfFileInput.value = '';
-    officeToPdfFileInfo.classList.add('hidden');
+    clearFileBadge(officeToPdfDropZone, 'officeToPdfFileInfo');
+    removeElementById('officeToPdfResults');
     officeToPdfBtn.disabled = true;
+  }
+
+  setupDragAndDrop(officeToPdfDropZone, officeToPdfFileInput, (file) => {
+    officeToPdfFile = file;
+    removeElementById('officeToPdfResults');
+    showFileBadge(officeToPdfDropZone, {
+      id: 'officeToPdfFileInfo',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      onRemove: resetOfficeToPdfTool
+    });
+    officeToPdfBtn.disabled = false;
   });
 
   officeToPdfBtn.addEventListener('click', async () => {
@@ -1115,8 +1237,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/office-to-pdf', { method: 'POST', body: formData });
       const data = await parseResponseJson(res, 'Failed to convert document to PDF');
 
-      officeToPdfDownloadBtn.href = data.downloadUrl;
-      officeToPdfResults.classList.remove('hidden');
+      renderResultsSection({
+        panelEl: panelOfficeToPdf,
+        id: 'officeToPdfResults',
+        titleText: 'Conversion Complete',
+        badgeText: 'PDF Ready',
+        resetLabel: 'Convert Another',
+        onReset: resetOfficeToPdfTool,
+        downloadLabel: 'Download PDF',
+        downloadUrl: data.downloadUrl,
+        actionBarStyle: 'margin-top: 16px;'
+      });
     } catch (err) {
       alert(`Office to PDF Error:\n${err.message}`);
     } finally {
@@ -1124,44 +1255,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  officeToPdfResetBtn.addEventListener('click', () => {
-    officeToPdfFile = null;
-    officeToPdfFileInput.value = '';
-    officeToPdfFileInfo.classList.add('hidden');
-    officeToPdfResults.classList.add('hidden');
-    officeToPdfBtn.disabled = true;
-  });
+  }
 
   // ==========================================
   // 8. PDF to Excel Tool Logic
   // ==========================================
+  const panelPdfToExcel = document.getElementById('panelPdfToExcel');
+  if (panelPdfToExcel) {
   const pdfToExcelDropZone = document.getElementById('pdfToExcelDropZone');
   const pdfToExcelFileInput = document.getElementById('pdfToExcelFileInput');
-  const pdfToExcelFileInfo = document.getElementById('pdfToExcelFileInfo');
-  const pdfToExcelFileName = document.getElementById('pdfToExcelFileName');
-  const pdfToExcelFileSize = document.getElementById('pdfToExcelFileSize');
-  const pdfToExcelRemoveBtn = document.getElementById('pdfToExcelRemoveBtn');
   const pdfToExcelBtn = document.getElementById('pdfToExcelBtn');
-  const pdfToExcelResults = document.getElementById('pdfToExcelResults');
-  const pdfToExcelDownloadBtn = document.getElementById('pdfToExcelDownloadBtn');
-  const pdfToExcelResetBtn = document.getElementById('pdfToExcelResetBtn');
 
   let pdfToExcelFile = null;
 
-  setupDragAndDrop(pdfToExcelDropZone, pdfToExcelFileInput, (file) => {
-    pdfToExcelFile = file;
-    pdfToExcelFileName.textContent = file.name;
-    pdfToExcelFileSize.textContent = formatBytes(file.size);
-    pdfToExcelFileInfo.classList.remove('hidden');
-    pdfToExcelBtn.disabled = false;
-  });
-
-  pdfToExcelRemoveBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
+  function resetPdfToExcelTool() {
     pdfToExcelFile = null;
     pdfToExcelFileInput.value = '';
-    pdfToExcelFileInfo.classList.add('hidden');
+    clearFileBadge(pdfToExcelDropZone, 'pdfToExcelFileInfo');
+    removeElementById('pdfToExcelResults');
     pdfToExcelBtn.disabled = true;
+  }
+
+  setupDragAndDrop(pdfToExcelDropZone, pdfToExcelFileInput, (file) => {
+    pdfToExcelFile = file;
+    removeElementById('pdfToExcelResults');
+    showFileBadge(pdfToExcelDropZone, {
+      id: 'pdfToExcelFileInfo',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      onRemove: resetPdfToExcelTool
+    });
+    pdfToExcelBtn.disabled = false;
   });
 
   pdfToExcelBtn.addEventListener('click', async () => {
@@ -1174,8 +1298,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/pdf-to-excel', { method: 'POST', body: formData });
       const data = await parseResponseJson(res, 'Failed to extract PDF to Excel');
 
-      pdfToExcelDownloadBtn.href = data.downloadUrl;
-      pdfToExcelResults.classList.remove('hidden');
+      renderResultsSection({
+        panelEl: panelPdfToExcel,
+        id: 'pdfToExcelResults',
+        titleText: 'Excel Spreadsheet Ready',
+        badgeText: 'Extracted',
+        resetLabel: 'Extract Another',
+        onReset: resetPdfToExcelTool,
+        downloadLabel: 'Download Excel (.xlsx)',
+        downloadUrl: data.downloadUrl,
+        actionBarStyle: 'margin-top: 16px;'
+      });
     } catch (err) {
       alert(`PDF to Excel Error:\n${err.message}`);
     } finally {
@@ -1183,64 +1316,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  pdfToExcelResetBtn.addEventListener('click', () => {
-    pdfToExcelFile = null;
-    pdfToExcelFileInput.value = '';
-    pdfToExcelFileInfo.classList.add('hidden');
-    pdfToExcelResults.classList.add('hidden');
-    pdfToExcelBtn.disabled = true;
-  });
+  }
 
   // ==========================================
   // TOOL 10: Merge PDF Controllers
   // ==========================================
+  const panelMergePdf = document.getElementById('panelMergePdf');
+  if (panelMergePdf) {
+  const mergeUploadCard = panelMergePdf.querySelector('.upload-section > .card');
   const mergeDropZone = document.getElementById('mergeDropZone');
   const mergeFileInput = document.getElementById('mergeFileInput');
-  const mergeListContainer = document.getElementById('mergeListContainer');
-  const mergeQueueCount = document.getElementById('mergeQueueCount');
-  const mergeSortableList = document.getElementById('mergeSortableList');
   const mergeBtn = document.getElementById('mergeBtn');
-  const mergeResults = document.getElementById('mergeResults');
-  const mergeFilesCountResult = document.getElementById('mergeFilesCountResult');
-  const mergePagesCountResult = document.getElementById('mergePagesCountResult');
-  const mergeFileSizeResult = document.getElementById('mergeFileSizeResult');
-  const mergeDownloadBtn = document.getElementById('mergeDownloadBtn');
-  const mergeResetBtn = document.getElementById('mergeResetBtn');
 
   let mergeSelectedFiles = [];
 
   function renderMergeQueue() {
-    mergeSortableList.innerHTML = '';
-
-    if (mergeSelectedFiles.length === 0) {
-      mergeListContainer.classList.add('hidden');
-      mergeBtn.disabled = true;
-      return;
-    }
-
-    mergeQueueCount.textContent = `${mergeSelectedFiles.length} PDFs`;
-    mergeListContainer.classList.remove('hidden');
     mergeBtn.disabled = mergeSelectedFiles.length < 2;
 
-    mergeSelectedFiles.forEach((file, index) => {
-      const row = document.createElement('div');
-      row.className = 'sortable-item';
-      row.innerHTML = `
-        <div style="width:36px; height:36px; border-radius:6px; background:rgba(0,242,254,0.1); border:1px solid rgba(0,242,254,0.25); display:flex; align-items:center; justify-content:center; color:var(--color-primary); font-weight:700; font-size:0.75rem; flex-shrink:0;">
-          PDF
-        </div>
-        <div class="sortable-info">
-          <span class="sortable-name" title="${file.name}">${file.name}</span>
-          <span class="sortable-size">${formatBytes(file.size)}</span>
-        </div>
-        <div class="sortable-controls">
-          <button class="sort-control-btn sort-up-btn" title="Move Up" ${index === 0 ? 'disabled' : ''}>&uarr;</button>
-          <button class="sort-control-btn sort-down-btn" title="Move Down" ${index === mergeSelectedFiles.length - 1 ? 'disabled' : ''}>&darr;</button>
-          <button class="sort-control-btn sort-delete-btn" title="Remove">&times;</button>
-        </div>
-      `;
-
-      row.querySelector('.sort-up-btn').addEventListener('click', (e) => {
+    const rows = mergeSelectedFiles.map((file, index) => {
+      const upBtn = el('button', {
+        type: 'button', className: 'sort-control-btn sort-up-btn',
+        title: 'Move Up', disabled: index === 0, textContent: '\u2191'
+      });
+      upBtn.addEventListener('click', (e) => {
         e.preventDefault();
         const temp = mergeSelectedFiles[index];
         mergeSelectedFiles[index] = mergeSelectedFiles[index - 1];
@@ -1248,7 +1346,11 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMergeQueue();
       });
 
-      row.querySelector('.sort-down-btn').addEventListener('click', (e) => {
+      const downBtn = el('button', {
+        type: 'button', className: 'sort-control-btn sort-down-btn',
+        title: 'Move Down', disabled: index === mergeSelectedFiles.length - 1, textContent: '\u2193'
+      });
+      downBtn.addEventListener('click', (e) => {
         e.preventDefault();
         const temp = mergeSelectedFiles[index];
         mergeSelectedFiles[index] = mergeSelectedFiles[index + 1];
@@ -1256,28 +1358,51 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMergeQueue();
       });
 
-      row.querySelector('.sort-delete-btn').addEventListener('click', (e) => {
+      const delBtn = el('button', {
+        type: 'button', className: 'sort-control-btn sort-delete-btn',
+        title: 'Remove', textContent: '\u00d7'
+      });
+      delBtn.addEventListener('click', (e) => {
         e.preventDefault();
         mergeSelectedFiles.splice(index, 1);
         renderMergeQueue();
       });
 
-      mergeSortableList.appendChild(row);
+      return el('div', { className: 'sortable-item' }, [
+        el('div', {
+          style: 'width:36px; height:36px; border-radius:6px; background:rgba(0,242,254,0.1); border:1px solid rgba(0,242,254,0.25); display:flex; align-items:center; justify-content:center; color:var(--color-primary); font-weight:700; font-size:0.75rem; flex-shrink:0;',
+          textContent: 'PDF'
+        }),
+        el('div', { className: 'sortable-info' }, [
+          el('span', { className: 'sortable-name', title: file.name, textContent: file.name }),
+          el('span', { className: 'sortable-size', textContent: formatBytes(file.size) })
+        ]),
+        el('div', { className: 'sortable-controls' }, [upBtn, downBtn, delBtn])
+      ]);
+    });
+
+    renderQueueContainer({
+      cardEl: mergeUploadCard,
+      containerId: 'mergeListContainer',
+      listId: 'mergeSortableList',
+      countBadgeId: 'mergeQueueCount',
+      titleText: 'Merge Order Queue',
+      countText: `${mergeSelectedFiles.length} PDFs`,
+      rows
     });
   }
 
-  function handleMergeFiles(files) {
-    for (const f of files) {
-      if (f.name.toLowerCase().endsWith('.pdf')) {
-        mergeSelectedFiles.push(f);
-      }
-    }
+  function resetMergeTool() {
+    mergeSelectedFiles = [];
+    mergeFileInput.value = '';
     renderMergeQueue();
+    removeElementById('mergeResults');
   }
 
   setupDragAndDrop(mergeDropZone, mergeFileInput, (file) => {
     if (file && file.name.toLowerCase().endsWith('.pdf')) {
       mergeSelectedFiles.push(file);
+      removeElementById('mergeResults');
       renderMergeQueue();
     }
   }, true);
@@ -1285,10 +1410,10 @@ document.addEventListener('DOMContentLoaded', () => {
   mergeBtn.addEventListener('click', async () => {
     if (mergeSelectedFiles.length < 2) return;
     mergeBtn.disabled = true;
-    const btnText = mergeBtn.querySelector('.btn-text');
-    const btnLoader = mergeBtn.querySelector('.btn-loader');
-    btnText.textContent = 'Merging PDFs...';
-    btnLoader.classList.remove('hidden');
+    const mergeBtnText = mergeBtn.querySelector('.btn-text');
+    const mergeBtnLoader = mergeBtn.querySelector('.btn-loader');
+    mergeBtnText.textContent = 'Merging PDFs...';
+    mergeBtnLoader.classList.remove('hidden');
 
     const formData = new FormData();
     const orderList = [];
@@ -1302,48 +1427,60 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/merge-pdf', { method: 'POST', body: formData });
       const data = await parseResponseJson(res, 'Failed to merge PDF files');
 
-      mergeFilesCountResult.textContent = `${data.totalFiles} Files`;
-      mergePagesCountResult.textContent = `${data.totalPages} Pages`;
-      mergeFileSizeResult.textContent = formatBytes(data.fileSize);
-      mergeDownloadBtn.href = data.downloadUrl;
+      const bodyNode = el('div', {
+        className: 'results-visual',
+        style: 'border:none; margin:0; padding:10px 0; justify-content:center; gap:40px;'
+      }, [
+        buildSuccessRing({
+          iconKind: 'check',
+          bgRgba: 'rgba(0, 242, 254, 0.05)',
+          borderRgba: 'rgba(0, 242, 254, 0.15)',
+          shadowRgba: 'rgba(0,242,254,0.1)'
+        }),
+        buildStatsComparison([
+          { label: 'Files Merged:', value: `${data.totalFiles} Files`, valClass: 'stat-val font-light' },
+          { label: 'Total Pages:', value: `${data.totalPages} Pages`, valStyle: 'color:var(--color-primary); font-weight:700;' },
+          { label: 'Merged File Size:', value: formatBytes(data.fileSize), valClass: 'stat-val accent-glow' },
+          { label: 'Status:', value: 'Ready for Download', valClass: 'stat-val status-completed', isStatus: true }
+        ], '280px')
+      ]);
 
-      mergeResults.classList.remove('hidden');
-      mergeResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      renderResultsSection({
+        panelEl: panelMergePdf,
+        id: 'mergeResults',
+        titleText: 'PDF Merge Finished',
+        badgeText: 'Merged Successfully',
+        bodyNode,
+        resetLabel: 'Merge More PDFs',
+        onReset: resetMergeTool,
+        downloadLabel: 'Download Merged PDF',
+        downloadUrl: data.downloadUrl,
+        actionBarStyle: 'margin-top: 16px;',
+        sectionStyle: 'grid-column: 1 / -1;'
+      });
     } catch (err) {
       alert(`Merge Error:\n${err.message}`);
     } finally {
-      mergeBtn.disabled = false;
-      btnText.textContent = 'Merge PDFs';
-      btnLoader.classList.add('hidden');
+      mergeBtn.disabled = mergeSelectedFiles.length < 2;
+      mergeBtnText.textContent = 'Merge PDFs';
+      mergeBtnLoader.classList.add('hidden');
     }
   });
 
-  mergeResetBtn.addEventListener('click', () => {
-    mergeSelectedFiles = [];
-    renderMergeQueue();
-    mergeResults.classList.add('hidden');
-  });
+  }
 
   // ==========================================
   // TOOL 11: Split PDF Controllers
   // ==========================================
+  const panelSplitPdf = document.getElementById('panelSplitPdf');
+  if (panelSplitPdf) {
   const splitDropZone = document.getElementById('splitDropZone');
   const splitFileInput = document.getElementById('splitFileInput');
-  const splitFileInfo = document.getElementById('splitFileInfo');
-  const splitFileName = document.getElementById('splitFileName');
-  const splitFileSize = document.getElementById('splitFileSize');
-  const splitRemoveBtn = document.getElementById('splitRemoveBtn');
   const splitModeBtns = document.querySelectorAll('#splitModeSelector .segment-btn');
   const splitRangeContainer = document.getElementById('splitRangeContainer');
   const splitRangeInput = document.getElementById('splitRangeInput');
   const splitModeHint = document.getElementById('splitModeHint');
   const splitBtn = document.getElementById('splitBtn');
-  const splitResults = document.getElementById('splitResults');
-  const splitTotalPagesResult = document.getElementById('splitTotalPagesResult');
-  const splitExtractedPagesResult = document.getElementById('splitExtractedPagesResult');
-  const splitFormatResult = document.getElementById('splitFormatResult');
-  const splitDownloadBtn = document.getElementById('splitDownloadBtn');
-  const splitResetBtn = document.getElementById('splitResetBtn');
 
   let splitFile = null;
   let splitMode = 'all';
@@ -1370,28 +1507,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  function resetSplitTool() {
+    splitFile = null;
+    splitFileInput.value = '';
+    splitRangeInput.value = '';
+    clearFileBadge(splitDropZone, 'splitFileInfo');
+    removeElementById('splitResults');
+    splitBtn.disabled = true;
+  }
+
   function handleSplitFileSelect(file) {
     if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
       alert('Please select a valid PDF file.');
       return;
     }
     splitFile = file;
-    splitFileName.textContent = file.name;
-    splitFileSize.textContent = formatBytes(file.size);
-    splitFileInfo.classList.remove('hidden');
+    removeElementById('splitResults');
+    showFileBadge(splitDropZone, {
+      id: 'splitFileInfo',
+      fileName: file.name,
+      fileSizeText: formatBytes(file.size),
+      onRemove: resetSplitTool
+    });
     splitBtn.disabled = false;
   }
 
-  setupDragAndDrop(splitDropZone, splitFileInput, (file) => {
-    handleSplitFileSelect(file);
-  });
-  splitRemoveBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    splitFile = null;
-    splitFileInput.value = '';
-    splitFileInfo.classList.add('hidden');
-    splitBtn.disabled = true;
-  });
+  setupDragAndDrop(splitDropZone, splitFileInput, handleSplitFileSelect);
 
   splitBtn.addEventListener('click', async () => {
     if (!splitFile) return;
@@ -1402,10 +1543,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     splitBtn.disabled = true;
-    const btnText = splitBtn.querySelector('.btn-text');
-    const btnLoader = splitBtn.querySelector('.btn-loader');
-    btnText.textContent = 'Splitting PDF...';
-    btnLoader.classList.remove('hidden');
+    const splitBtnText = splitBtn.querySelector('.btn-text');
+    const splitBtnLoader = splitBtn.querySelector('.btn-loader');
+    splitBtnText.textContent = 'Splitting PDF...';
+    splitBtnLoader.classList.remove('hidden');
 
     const formData = new FormData();
     formData.append('pdf', splitFile);
@@ -1418,35 +1559,44 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/split-pdf', { method: 'POST', body: formData });
       const data = await parseResponseJson(res, 'Failed to split PDF');
 
-      splitTotalPagesResult.textContent = `${data.totalPages} Pages`;
-      splitExtractedPagesResult.textContent = `${data.extractedCount} Pages`;
-      splitFormatResult.textContent = data.isZip ? 'ZIP Archive' : 'PDF Document';
-      splitDownloadBtn.href = data.downloadUrl;
-      splitDownloadBtn.textContent = data.isZip ? 'Download All Pages (ZIP)' : 'Download Extracted PDF';
+      const bodyNode = el('div', {
+        className: 'results-visual',
+        style: 'border:none; margin:0; padding:10px 0; justify-content:center; gap:40px;'
+      }, [
+        buildSuccessRing({
+          iconKind: 'check',
+          bgRgba: 'rgba(0, 242, 254, 0.05)',
+          borderRgba: 'rgba(0, 242, 254, 0.15)',
+          shadowRgba: 'rgba(0,242,254,0.1)'
+        }),
+        buildStatsComparison([
+          { label: 'Original Pages:', value: `${data.totalPages} Pages`, valClass: 'stat-val font-light' },
+          { label: 'Extracted Pages:', value: `${data.extractedCount} Pages`, valStyle: 'color:var(--color-primary); font-weight:700;' },
+          { label: 'Output Format:', value: data.isZip ? 'ZIP Archive' : 'PDF Document', valClass: 'stat-val accent-glow' },
+          { label: 'Status:', value: 'Ready for Download', valClass: 'stat-val status-completed', isStatus: true }
+        ], '280px')
+      ]);
 
-      splitResults.classList.remove('hidden');
-      splitResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      renderResultsSection({
+        panelEl: panelSplitPdf,
+        id: 'splitResults',
+        titleText: 'PDF Split Complete',
+        badgeText: 'Processed',
+        bodyNode,
+        resetLabel: 'Split Another PDF',
+        onReset: resetSplitTool,
+        downloadLabel: data.isZip ? 'Download All Pages (ZIP)' : 'Download Extracted PDF',
+        downloadUrl: data.downloadUrl,
+        actionBarStyle: 'margin-top: 16px;',
+        sectionStyle: 'grid-column: 1 / -1;'
+      });
     } catch (err) {
       alert(`Split Error:\n${err.message}`);
     } finally {
-      splitBtn.disabled = false;
-      btnText.textContent = 'Split PDF';
-      btnLoader.classList.add('hidden');
+      splitBtn.disabled = !splitFile;
+      splitBtnText.textContent = 'Split PDF';
+      splitBtnLoader.classList.add('hidden');
     }
   });
-
-  splitResetBtn.addEventListener('click', () => {
-    splitFile = null;
-    splitFileInput.value = '';
-    splitRangeInput.value = '';
-    splitFileInfo.classList.add('hidden');
-    splitResults.classList.add('hidden');
-    splitBtn.disabled = true;
-  });
-
-  // Watch for dynamic updates to Ghostscript diagnostic status
-  setInterval(() => {
-    if (compressSelectedFile) updateCompressButtonState();
-    if (pdfToImgSelectedFile) updatePdfToImgButtonState();
-  }, 1000);
+  }
 });

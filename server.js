@@ -49,10 +49,11 @@ app.get('/googleebdc615d2cb696df.html*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'googleebdc615d2cb696df.html'));
 });
 
-// Body Parser with bounded payload limits & Static Files
+// Body Parser with bounded payload limits & Crawlable Page Routes + Static Files
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use('/', require('./routes/pages'));
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 // Mount Modular Tool Routers
 app.use('/api', require('./routes/compressPdf'));

@@ -9,3 +9,5 @@ Allow: /
 
 User-agent: Google-Adwords-DisplayAds
 Allow: /
+
+Sitemap: https://zipdoc.info/sitemap.xml

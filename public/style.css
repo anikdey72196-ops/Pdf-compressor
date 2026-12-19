@@ -1361,27 +1361,52 @@ body {
 
 /* Dedicated Info & Legal Pages */
 .info-article {
-  margin-top: 8px;
+  margin-top: 12px;
+  padding: 40px 48px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  line-height: 1.75;
+}
+
+.info-article h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 28px;
+  margin-bottom: 12px;
+}
+
+.info-article h2:first-child,
+.info-article .info-meta + h2 {
+  margin-top: 0;
 }
 
 .info-article .info-meta {
   font-size: 0.85rem;
   color: var(--text-dim);
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .info-article ul {
-  margin-left: 20px;
+  margin: 0 0 20px 22px;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   font-size: 0.95rem;
-  margin-bottom: 18px;
+  max-width: 68ch;
 }
 
 .info-article p {
-  margin-bottom: 14px;
+  color: var(--text-muted);
+  max-width: 68ch;
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+}
+
+.info-article p:last-child,
+.info-article ul:last-child {
+  margin-bottom: 0;
 }
 
 .info-article a {
@@ -1392,7 +1417,19 @@ body {
 }
 
 .contact-email-box {
+  display: inline-block;
+  margin: 6px 0 22px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.22);
   font-size: 1.02rem;
   font-weight: 600;
   color: var(--text-main);
+}
+
+@media (max-width: 600px) {
+  .info-article {
+    padding: 24px 20px;
+  }
 }

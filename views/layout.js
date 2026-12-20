@@ -1,6 +1,20 @@
-const { TOOLS } = require('./toolRegistry');
+const { TOOLS, TOOLS_BY_SLUG } = require('./toolRegistry');
 
 const SITE_ORIGIN = 'https://zipdoc.info';
+
+function formatDisplayDate(isoDate) {
+  if (!isoDate) return '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate));
+  if (!match) return String(isoDate);
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const monthIdx = parseInt(match[2], 10) - 1;
+  const day = parseInt(match[3], 10);
+  if (monthIdx < 0 || monthIdx > 11) return String(isoDate);
+  return `${months[monthIdx]} ${day}, ${match[1]}`;
+}
 
 function escapeHtml(str) {
   return String(str)
@@ -19,12 +33,16 @@ function renderNav({ activeCategory, activeSlug }) {
     { href: '/', label: 'All Tools', key: 'home', icon: '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" class="tab-icon" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' },
     { href: '/compress-pdf', label: 'PDF Tools', key: 'pdf', icon: '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" class="tab-icon" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>' },
     { href: '/compress-image', label: 'Image Tools', key: 'image', icon: '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" class="tab-icon" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' },
-    { href: '/protect-pdf', label: 'Protect PDF', key: 'protect', icon: '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" class="tab-icon" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' }
+    { href: '/protect-pdf', label: 'Protect PDF', key: 'protect', icon: '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" class="tab-icon" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' },
+    { href: '/guides', label: 'Guides', key: 'guides', icon: '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" class="tab-icon" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>' }
   ];
 
   const primaryHtml = categoryLinks.map(item => {
     const isActive = activeCategory === item.key;
-    const isCurrentExact = (item.key === 'home' && activeSlug === '/') || (item.key === 'protect' && activeSlug === '/protect-pdf');
+    const isCurrentExact =
+      (item.key === 'home' && activeSlug === '/') ||
+      (item.key === 'protect' && activeSlug === '/protect-pdf') ||
+      (item.key === 'guides' && activeSlug === '/guides');
     return `<a href="${item.href}" class="cat-tab-btn${isActive ? ' active' : ''}"${isCurrentExact ? ' aria-current="page"' : ''}>${item.icon}${escapeHtml(item.label)}</a>`;
   }).join('');
 
@@ -200,6 +218,217 @@ function renderHomeHubContent(homeMeta) {
     </article>`;
 }
 
+function buildGuidesHubSchemas(guidesMeta, guides) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: guidesMeta.h1,
+      url: `${SITE_ORIGIN}${guidesMeta.slug}`,
+      description: guidesMeta.description,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'Zip doc',
+        url: SITE_ORIGIN
+      },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: guides.map((guide, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${SITE_ORIGIN}${guide.slug}`,
+          name: guide.h1
+        }))
+      }
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_ORIGIN}/`
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Guides',
+          item: `${SITE_ORIGIN}${guidesMeta.slug}`
+        }
+      ]
+    }
+  ];
+}
+
+function buildGuideSchemas(guide) {
+  const fullUrl = `${SITE_ORIGIN}${guide.slug}`;
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: guide.h1,
+      description: guide.description,
+      articleSection: guide.category || 'PDF Guides',
+      datePublished: guide.publishedDate,
+      dateModified: guide.updatedDate || guide.publishedDate,
+      author: {
+        '@type': 'Organization',
+        name: 'Zip doc',
+        url: SITE_ORIGIN
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Zip doc',
+        url: SITE_ORIGIN,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_ORIGIN}/favicon-96x96.png`
+        }
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': fullUrl
+      },
+      url: fullUrl
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_ORIGIN}/`
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Guides',
+          item: `${SITE_ORIGIN}/guides`
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: guide.h1,
+          item: fullUrl
+        }
+      ]
+    }
+  ];
+}
+
+function renderGuidesHubContent(guidesMeta, guides) {
+  let listHtml = '';
+
+  if (guides.length === 0) {
+    listHtml = `
+      <section class="glass-card guides-empty">
+        <h2>Practical Guides Are on the Way</h2>
+        <p>We are publishing step-by-step walkthroughs covering portal upload size limits, PDF DPI trade-offs, scanned vs. text PDF optimization, and secure document handling. In the meantime, explore our <a href="/faq">How It Works &amp; FAQ</a> or jump straight to a tool below.</p>
+      </section>`;
+  } else {
+    const cardsHtml = guides.map(guide => `
+      <a href="${escapeHtml(guide.slug)}" class="hub-card glass-card guide-hub-card">
+        <div class="guide-hub-card-top">
+          <span class="guide-category-badge">${escapeHtml(guide.category || 'Guide')}</span>
+          <span class="guide-reading-pill">${escapeHtml(guide.readingTime)}</span>
+        </div>
+        <h2>${escapeHtml(guide.h1)}</h2>
+        <p>${escapeHtml(guide.summary)}</p>
+        <div class="guide-hub-card-meta">
+          <span>Updated <time datetime="${escapeHtml(guide.updatedDate || guide.publishedDate)}">${escapeHtml(formatDisplayDate(guide.updatedDate || guide.publishedDate))}</time></span>
+          <span class="hub-card-cta">Read Guide &rarr;</span>
+        </div>
+      </a>`).join('');
+
+    listHtml = `
+      <section class="guides-grid-section" aria-label="All Guides">
+        <div class="hub-grid guides-grid">${cardsHtml}</div>
+      </section>`;
+  }
+
+  return `
+    <section class="page-hero">
+      <h1>${escapeHtml(guidesMeta.h1)}</h1>
+      <p class="page-subtitle">${escapeHtml(guidesMeta.subtitle)}</p>
+    </section>
+    ${listHtml}
+    ${renderAllToolsDirectory('/guides')}`;
+}
+
+function renderGuideArticleContent(guide) {
+  const tocItems = Array.isArray(guide.toc) && guide.toc.length > 0
+    ? guide.toc.map(item => `<li><a href="#${escapeHtml(item.id)}">${escapeHtml(item.label)}</a></li>`).join('')
+    : '';
+
+  const tocHtml = tocItems
+    ? `
+      <nav class="guide-toc" aria-label="Table of contents">
+        <p class="guide-toc-title">In This Guide</p>
+        <ol>${tocItems}</ol>
+      </nav>`
+    : '';
+
+  const relatedTools = (guide.relatedTools || [])
+    .map(slug => TOOLS_BY_SLUG.get(slug))
+    .filter(Boolean);
+
+  const relatedToolsHtml = relatedTools.length > 0
+    ? `
+      <aside class="guide-related-tools glass-card" aria-label="Related Zip doc Tools">
+        <h2>Try the Related Tools</h2>
+        <div class="hub-grid guide-related-grid">
+          ${relatedTools.map(tool => `
+            <a href="${tool.slug}" class="hub-card guide-related-card">
+              <h3>${escapeHtml(tool.navLabel)}</h3>
+              <p>${escapeHtml(tool.hubSummary)}</p>
+              <span class="hub-card-cta">Open Tool &rarr;</span>
+            </a>`).join('')}
+        </div>
+      </aside>`
+    : '';
+
+  const publishedDisplay = formatDisplayDate(guide.publishedDate);
+  const updatedDisplay = formatDisplayDate(guide.updatedDate || guide.publishedDate);
+
+  return `
+    <nav class="guide-breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/guides">Guides</a></li>
+        <li aria-current="page">${escapeHtml(guide.h1)}</li>
+      </ol>
+    </nav>
+
+    <article class="glass-card guide-article">
+      <header class="guide-article-header">
+        <span class="guide-category-badge">${escapeHtml(guide.category || 'Guide')}</span>
+        <h1>${escapeHtml(guide.h1)}</h1>
+        <p class="guide-article-subtitle">${escapeHtml(guide.subtitle)}</p>
+        <div class="guide-meta-bar">
+          <span><strong>Published:</strong> <time datetime="${escapeHtml(guide.publishedDate)}">${escapeHtml(publishedDisplay)}</time></span>
+          <span><strong>Last Updated:</strong> <time datetime="${escapeHtml(guide.updatedDate || guide.publishedDate)}">${escapeHtml(updatedDisplay)}</time></span>
+          <span><strong>Reading Time:</strong> ${escapeHtml(guide.readingTime)}</span>
+        </div>
+      </header>
+
+      ${tocHtml}
+
+      <div class="guide-body">
+        ${guide.bodyHtml}
+      </div>
+
+      <footer class="guide-article-footer">
+        <a href="/guides" class="guide-back-link">&larr; Back to All Guides</a>
+      </footer>
+    </article>
+
+    ${relatedToolsHtml}`;
+}
+
 function renderToolPageContent(tool) {
   return `
     <section class="page-hero">
@@ -214,6 +443,7 @@ function renderToolPageContent(tool) {
 function renderFooter(activeSlug) {
   const footerLinks = [
     { href: '/', label: 'Home' },
+    { href: '/guides', label: 'Guides' },
     { href: '/privacy-policy', label: 'Privacy Policy' },
     { href: '/terms-of-service', label: 'Terms of Service' },
     { href: '/about', label: 'About Us' },
@@ -255,7 +485,7 @@ function renderLayout({ title, description, canonicalPath, activeCategory, activ
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9788792161045032" crossorigin="anonymous"></script>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=2">
+  <link rel="stylesheet" href="/style.css?v=3">
   ${jsonLdHtml}
 </head>
 <body>
@@ -304,7 +534,11 @@ module.exports = {
   escapeHtml,
   buildHomeSchemas,
   buildToolSchemas,
+  buildGuidesHubSchemas,
+  buildGuideSchemas,
   renderLayout,
   renderHomeHubContent,
-  renderToolPageContent
+  renderToolPageContent,
+  renderGuidesHubContent,
+  renderGuideArticleContent
 };

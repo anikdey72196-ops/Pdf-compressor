@@ -44,12 +44,7 @@ app.get('/robots.txt*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
 });
 
-// Explicit llms.txt route for AI search engines (GEO)
-app.get('/llms.txt*', (req, res) => {
-  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=86400');
-  res.sendFile(path.join(__dirname, 'public', 'llms.txt'));
-});
+// Note: /llms.txt is served dynamically by routes/pages.js so /guides and all articles stay in sync.
 
 // Google Search Console Verification route
 app.get('/googleebdc615d2cb696df.html*', (req, res) => {
